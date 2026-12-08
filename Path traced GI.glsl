@@ -335,7 +335,7 @@ Material raymarchMap(in vec3 pos) {
     vec4 p = initialPosition;
     for (int i = 0; i < SDF_ITERATIONS; i++) {
         // This performs limited domain repetition of an SDF (that is, a finite
-        // number repetitions, not infinite repetitions), but it’s missing a
+        // number of repetitions, not infinite repetitions), but it’s missing a
         // `round` call:
         //    - https://iquilezles.org/articles/sdfrepetition/#:~:text=repeated_ONLY_SYMMETRIC_SDFS
         //    - https://www.shadertoy.com/view/3syGzz
