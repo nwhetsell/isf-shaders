@@ -10,6 +10,7 @@ shaders = \
 	Everflow.fs \
 	expansive\ reaction-diffusion.fs \
 	Gaussian\ SmoothLife.fs \
+	Heightfield\ Slice\ Renderer.fs \
 	Iterated\ function\ system.fs \
 	Le\ Vortex.fs \
 	Lorenz\ system.fs \
@@ -58,6 +59,8 @@ expansive\ reaction-diffusion.fs: expansive\ reaction-diffusion.glsl
 	clang $(clang_options) -fno-directives-only -D__VERSION__=300 --output="$@" "$<"
 	cd lygia; git reset --hard
 Gaussian\ SmoothLife.fs: Gaussian\ SmoothLife.glsl
+	clang $(clang_options) --output="$@" "$<"
+Heightfield\ Slice\ Renderer.fs: Heightfield\ Slice\ Renderer.glsl
 	clang $(clang_options) --output="$@" "$<"
 Iterated\ function\ system.fs: Iterated\ function\ system.glsl rand/rand.glsl
 	clang $(clang_options) --output="$@" "$<"

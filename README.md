@@ -31,7 +31,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <th>Shader</th>
     <th>Original Author</th>
-    <th>Licenses</th>
+    <th>License</th>
     <th>Demos</th>
     <th>Videosync Screenshot</th>
   </tr>
@@ -52,7 +52,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="CA%20Molecular%20dynamics.glsl">CA Molecular dynamics</a></td>
     <td><a href="https://github.com/MichaelMoroz">Mykhailo Moroz</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/3s3cWr">Shadertoy</a></li>
@@ -66,7 +66,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Cell%20system%202.glsl">Cell system 2</a></td>
     <td><a href="https://github.com/MichaelMoroz">Mykhailo Moroz</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/3tSfRW">Shadertoy</a></li>
@@ -80,7 +80,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="circle%20dithering.glsl">circle dithering</a></td>
     <td><a href="https://www.shadertoy.com/user/FabriceNeyret2">Fabrice Neyret</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/MdSfWK">Shadertoy</a></li>
@@ -108,7 +108,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Domain-warped%20FBM%20noise.glsl">Domain-warped FBM noise</a></td>
     <td><a href="https://www.shadertoy.com/user/liamegan">liamegan</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/wttXz8">Shadertoy</a></li>
@@ -122,7 +122,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Endless%20living%20creature.glsl">Endless living creature</a></td>
     <td><a href="https://www.shadertoy.com/user/leon">Leon Denise</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/tljXWy">Shadertoy</a></li>
@@ -151,7 +151,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Everflow.glsl">Everflow</a></td>
     <td><a href="https://github.com/MichaelMoroz">Mykhailo Moroz</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/ttBcWm">Shadertoy</a></li>
@@ -165,7 +165,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="expansive%20reaction-diffusion.glsl">expansive reaction-diffusion</a></td>
     <td><a href="https://www.shadertoy.com/user/Flexi">Flexi</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <p><a href="https://www.shadertoy.com/view/4dcGW2">Shadertoy</a> only <!-- A bug in https://editor.isf.video prevents this shader from compiling. --></p>
     </td>
@@ -176,7 +176,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Gaussian%20SmoothLife.glsl">Gaussian SmoothLife</a></td>
     <td><a href="https://www.shadertoy.com/user/cornusammonis">cornusammonis</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/XtVXzV">Shadertoy</a></li>
@@ -190,9 +190,10 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Iterated%20function%20system">Iterated function system</a></td>
     <td>n/a</td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/MIT.html">MIT</a></td>
     <td>
-      <p><a href="https://editor.isf.video/shaders/6aa17309bca9d5001a9d4ab8">ISF</a> only</p>
+      <li><a href="https://www.shadertoy.com/view/lst3zf">Shadertoy</a></li>
+      <li><a href="https://editor.isf.video/shaders/6aa17309bca9d5001a9d4ab8">ISF</a></li>
     </td>
     <td>
       <img width="197" alt="Screenshot of “Iterated function system” shader" src="https://github.com/user-attachments/assets/6232fe21-4974-461c-bbaa-7f56ad184f66"/>
@@ -202,7 +203,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
     <td><a href="Le%20Vortex.glsl">Le Vortex</a></td>
     <td><a href="https://www.shadertoy.com/user/leon">Leon Denise</a></td>
     <!-- Based on page 34 or 36 of Le Processus (1993) <https://fr.wikipedia.org/wiki/Le_Processus> by Marc-Antoine Mathieu <https://fr.wikipedia.org/wiki/Marc-Antoine_Mathieu> -->
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/XlfBR7">Shadertoy</a></li>
@@ -216,7 +217,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Lorenz%20system.glsl">Lorenz system</a></td>
     <td><a href="https://www.shadertoy.com/user/Flyguy">Flyguy</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/XddGWj">Shadertoy</a></li>
@@ -230,7 +231,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="MattiasCRT.glsl">MattiasCRT</a></td>
     <td><a href="https://github.com/mattiasgustavsson">Mattias Gustavsson</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/Ms23DR">Shadertoy</a></li>
@@ -244,7 +245,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Mountain%20Structures.glsl">Mountain Structures</a></td>
     <td><a href="https://www.shadertoy.com/user/Poisson">Poisson</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/ctsSzH">Shadertoy</a></li>
@@ -258,7 +259,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Mountains.glsl">Mountains</a></td>
     <td><a href="https://www.shadertoy.com/user/Dave_Hoskins">Dave Hoskins</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-3.0.html">CC-BY-NC-SA-3.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/4slGD4">Shadertoy</a></li>
@@ -286,7 +287,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="oscilloscope%20analysis%20luminance.glsl">oscilloscope analysis luminance</a></td>
     <td><a href="https://www.shadertoy.com/user/FabriceNeyret2">Fabrice Neyret</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <p><a href="https://www.shadertoy.com/view/Nttyz4">Shadertoy</a> only <!-- This shader uses <a href="https://registry.khronos.org/OpenGL-Refpages/gl4/html/fwidth.xhtml"><code>fwidth</code></a>, which isn’t available on https://editor.isf.video --></p>
     </td>
@@ -311,7 +312,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Path%20traced%20GI.glsl">Path traced GI</a></td>
     <td><a href="https://github.com/loicvdb">loicvdb</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/Wt3XRX">Shadertoy</a></li>
@@ -325,7 +326,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Physarum%20Polycephalum%20Simulation.glsl">Physarum Polycephalum Simulation</a></td>
     <td><a href="https://github.com/MichaelMoroz">Mykhailo Moroz</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/tlKGDh">Shadertoy</a></li>
@@ -339,7 +340,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Rainier%20mood.glsl">Rainier mood</a></td>
     <td><a href="https://www.shadertoy.com/user/Zavie">Zavie</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/ldfyzl">Shadertoy</a></li>
@@ -353,7 +354,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Random%20slime%20mold%20generator.glsl">Random slime mold generator</a></td>
     <td><a href="https://github.com/MichaelMoroz">Mykhailo Moroz</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/ttsfWn">Shadertoy</a></li>
@@ -381,7 +382,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Strange%20Cloud.glsl">Strange Cloud</a></td>
     <td><a href="https://github.com/loicvdb">loicvdb</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/tsGSDt">Shadertoy</a></li>
@@ -409,7 +410,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="Suture%20Fluid.glsl">Suture Fluid</a></td>
     <td><a href="https://www.shadertoy.com/user/cornusammonis">cornusammonis</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/MIT.html">MIT</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/XddSRX">Shadertoy</a></li>
@@ -423,7 +424,7 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   <tr>
     <td><a href="The%20Weave.glsl">The Weave</a></td>
     <td><a href="https://www.shadertoy.com/user/chronos">chronos</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/W3SSRm">Shadertoy</a></li>
