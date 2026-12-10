@@ -189,11 +189,13 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
   </tr>
   <tr>
     <td><a href="Iterated%20function%20system">Iterated function system</a></td>
-    <td>n/a</td>
+    <td><a href="https://iquilezles.org">Inigo Quilez</a></td>
     <td><a href="https://spdx.org/licenses/MIT.html">MIT</a></td>
     <td>
-      <li><a href="https://www.shadertoy.com/view/lst3zf">Shadertoy</a></li>
-      <li><a href="https://editor.isf.video/shaders/6aa17309bca9d5001a9d4ab8">ISF</a></li>
+      <ul>
+        <li><a href="https://www.shadertoy.com/view/lst3zf">Shadertoy</a></li>
+        <li><a href="https://editor.isf.video/shaders/6aa17309bca9d5001a9d4ab8">ISF</a></li>
+      </ul>
     </td>
     <td>
       <img width="197" alt="Screenshot of “Iterated function system” shader" src="https://github.com/user-attachments/assets/6232fe21-4974-461c-bbaa-7f56ad184f66"/>
