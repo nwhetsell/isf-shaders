@@ -14,6 +14,9 @@
     "ISFVSN": "2"
 }*/
 
+#include "lygia/space/aspect.glsl"
+#include "lygia/space/center.glsl"
+
 #define fragColor gl_FragColor
 #define fragCoord gl_FragCoord.xy
 #define iDate DATE
@@ -62,7 +65,7 @@ float map(vec3 p){
 void main()
 {
     // Screen coordinates.
-	vec2 uv = (fragCoord - iResolution.xy*.5 )/iResolution.y;
+	vec2 uv = 0.5 * aspect(center(fragCoord / RENDERSIZE), RENDERSIZE);
 
         // Unit direction ray. The last term is one of many ways to fish-lens the camera.
         // For a regular view, set "rd.z" to something like "0.5."
