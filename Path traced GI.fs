@@ -1743,7 +1743,7 @@ Material raymarchMap(in vec3 pos) {
     vec4 p = initialPosition;
     for (int i = 0; i < 7; i++) {
         // This performs limited domain repetition of an SDF (that is, a finite
-        // number repetitions, not infinite repetitions), but it’s missing a
+        // number of repetitions, not infinite repetitions), but it’s missing a
         // `round` call:
         //    - https://iquilezles.org/articles/sdfrepetition/#:~:text=repeated_ONLY_SYMMETRIC_SDFS
         //    - https://www.shadertoy.com/view/3syGzz
@@ -1941,7 +1941,7 @@ void main()
                 vec4 p = texelFetch(bufferD, ivec2(clamp(gl_FragCoord.xy + vec2(x, y), vec2(0), RENDERSIZE - 1.)), 0);
                 float dof = min(abs(p.a - camera.focalDistance) / p.a, depthOfFieldMinimum) * scaledAperture;
                 p.a = 1.;
-                p *= clamp((dof - length(vec2(x, y))) + 0.5, 0., 1.) / (dof*dof + 0.5);
+                p *= clamp(dof - length(vec2(x, y)) + 0.5, 0., 1.) / (dof*dof + 0.5);
                 color += p;
             }
         }

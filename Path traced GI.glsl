@@ -578,7 +578,7 @@ void main()
                 vec4 p = texelFetch(bufferD, ivec2(clamp(gl_FragCoord.xy + vec2(x, y), vec2(0), RENDERSIZE - 1.)), 0);
                 float dof = min(abs(p.a - camera.focalDistance) / p.a, depthOfFieldMinimum) * scaledAperture;
                 p.a = 1.;
-                p *= clamp((dof - length(vec2(x, y))) + 0.5, 0., 1.) / (dof*dof + 0.5);
+                p *= clamp(dof - length(vec2(x, y)) + 0.5, 0., 1.) / (dof*dof + 0.5);
                 color += p;
            	}
         }
