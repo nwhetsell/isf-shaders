@@ -28,7 +28,8 @@ shaders = \
 	spilled.fs \
 	Strange\ Cloud.fs \
 	Suture\ Fluid.fs \
-	The\ Weave.fs
+	The\ Weave.fs \
+	Transparent\ Cube\ Field.fs
 
 all: $(shaders)
 
@@ -105,4 +106,6 @@ Strange\ Cloud.fs: Strange\ Cloud.glsl lygia-additions/bloom.glsl
 Suture\ Fluid.fs: Suture\ Fluid.glsl
 	clang $(clang_options) --output="$@" "$<"
 The\ Weave.fs: The\ Weave.glsl
+	clang $(clang_options) --output="$@" "$<"
+Transparent\ Cube\ Field.fs: Transparent\ Cube\ Field.glsl
 	clang $(clang_options) --output="$@" "$<"
