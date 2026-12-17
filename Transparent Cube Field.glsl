@@ -39,7 +39,7 @@
             "LABEL": "Roundness",
             "TYPE": "float",
             "DEFAULT": 0.05,
-            "MIN": 0,
+            "MIN": -10,
             "MAX": 10
         }
     ],
@@ -48,6 +48,7 @@
 
 #include "lygia/sdf/cubeSDF.glsl"
 #include "lygia/sdf/opRepeat.glsl"
+#include "lygia/sdf/opRound.glsl"
 #include "lygia/space/aspect.glsl"
 #include "lygia/space/center.glsl"
 
@@ -70,11 +71,7 @@ float map(vec3 p){
     vec3 s = vec3(separation);
     p = opRepeat(p + o - 0.5 * s, s);
 
-    // A bit of roundness. Used to give the cube faces a touch of convexity.
-    float r = dot(p, p) - cubeSize;
-
-    // Adding a little bit of "r," above, rounds off the surfaces a bit.
-    return cubeSDF(p, cubeSize) * 0.95 + r * roundness;
+    return opRound(cubeSDF(p, cubeSize) * 0.95, (cubeSize - dot(p, p)) * roundness);
 }
 
 void main()

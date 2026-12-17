@@ -39,7 +39,7 @@
             "LABEL": "Roundness",
             "TYPE": "float",
             "DEFAULT": 0.05,
-            "MIN": 0,
+            "MIN": -10,
             "MAX": 10
         }
     ],
@@ -83,6 +83,15 @@ vec2 opRepeat( in vec2 p, in vec2 lima, in vec2 limb, in float s ) {
 }
 vec3 opRepeat( in vec3 p, in vec3 lima, in vec3 limb, in float s ) {
     return p-s*clamp(floor(p/s),lima,limb);
+}
+/*
+contributors:  Inigo Quiles
+description: round SDFs 
+use: <float> opRound( in <float> d, <float> h ) 
+*/
+#define FNC_OPROUND 
+float opRound( in float d, in float h ) {
+    return d - h;
 }
 /*
 contributors: Patricio Gonzalez Vivo
@@ -129,10 +138,7 @@ float map(vec3 p){
     // 3D space repetition.
     vec3 s = vec3(separation);
     p = opRepeat(p + o - 0.5 * s, s);
-    // A bit of roundness. Used to give the cube faces a touch of convexity.
-    float r = dot(p, p) - cubeSize;
-    // Adding a little bit of "r," above, rounds off the surfaces a bit.
-    return cubeSDF(p, cubeSize) * 0.95 + r * roundness;
+    return opRound(cubeSDF(p, cubeSize) * 0.95, (cubeSize - dot(p, p)) * roundness);
 }
 void main()
 {
