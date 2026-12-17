@@ -11,10 +11,34 @@
             "TYPE": "image"
         },
         {
+            "NAME": "cubeSize",
+            "LABEL": "Size",
+            "TYPE": "float",
+            "DEFAULT": 0.21,
+            "MIN": 0,
+            "MAX": 10
+        },
+        {
             "NAME": "separation",
             "LABEL": "Separation",
             "TYPE": "float",
             "DEFAULT": 1,
+            "MIN": 0,
+            "MAX": 10
+        },
+        {
+            "NAME": "offsetFactor",
+            "LABEL": "Offset factor",
+            "TYPE": "float",
+            "DEFAULT": 0.2,
+            "MIN": 0,
+            "MAX": 10
+        },
+        {
+            "NAME": "roundness",
+            "LABEL": "Roundness",
+            "TYPE": "float",
+            "DEFAULT": 0.05,
             "MIN": 0,
             "MAX": 10
         }
@@ -40,17 +64,17 @@ float map(vec3 p){
 
     // Cube center offset, to create a bit of disorder, which breaks the
     // space up a little.
-    vec3 o = hash33(floor(p))*.2;
+    vec3 o = hash33(floor(p)) * offsetFactor;
 
     // 3D space repetition.
     vec3 s = vec3(separation);
     p = opRepeat(p + o - 0.5 * s, s);
 
     // A bit of roundness. Used to give the cube faces a touch of convexity.
-    float r = dot(p, p) - 0.21;
+    float r = dot(p, p) - cubeSize;
 
     // Adding a little bit of "r," above, rounds off the surfaces a bit.
-    return cubeSDF(p, 0.21) * 0.95 + r * 0.05;
+    return cubeSDF(p, cubeSize) * 0.95 + r * roundness;
 }
 
 void main()
