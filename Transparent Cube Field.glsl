@@ -9,21 +9,23 @@
         {
             "NAME": "inputImage",
             "TYPE": "image"
+        },
+        {
+            "NAME": "separation",
+            "LABEL": "Separation",
+            "TYPE": "float",
+            "DEFAULT": 1,
+            "MIN": 0,
+            "MAX": 10
         }
     ],
     "ISFVSN": "2"
 }*/
 
+#include "lygia/sdf/cubeSDF.glsl"
+#include "lygia/sdf/opRepeat.glsl"
 #include "lygia/space/aspect.glsl"
 #include "lygia/space/center.glsl"
-
-#define fragColor gl_FragColor
-#define fragCoord gl_FragCoord.xy
-#define iDate DATE
-#define iFrame FRAMEINDEX
-#define iResolution RENDERSIZE
-#define iTime TIME
-#define iTimeDelta TIMEDELTA
 
 // Cheap vec3 to vec3 hash. Works well enough, but there are other ways.
 vec3 hash33(vec3 p){
@@ -41,26 +43,20 @@ float map(vec3 p){
     vec3 o = hash33(floor(p))*.2;
 
     // 3D space repetition.
-    p = fract(p + o) - .5;
+    vec3 s = vec3(separation);
+    p = opRepeat(p + o - 0.5 * s, s);
 
     // A bit of roundness. Used to give the cube faces a touch of convexity.
     float r = dot(p, p) - 0.21;
 
-    // Max of abs(x), abs(y) and abs(z) minus a constant gives a cube.
     // Adding a little bit of "r," above, rounds off the surfaces a bit.
-    p = abs(p);
-    return max(max(p.x, p.y), p.z)*.95 + r*.05 - .21;
-
-    // Alternative. Egg shapes... kind of.
-    //float perturb = sin(p.x*10.)*sin(p.y*10.)*sin(p.z*10.);
-    //p += hash33(floor(p))*.2;
-    //return length(fract(p)-.5) - .25 + perturb*.05;
+    return cubeSDF(p, 0.21) * 0.95 + r * 0.05;
 }
 
 void main()
 {
     // Screen coordinates.
-    vec2 uv = 0.5 * aspect(center(fragCoord / RENDERSIZE), RENDERSIZE);
+    vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
 
     // Unit direction ray. The last term is one of many ways to fish-lens the camera.
     // For a regular view, set "rd.z" to something like "0.5."
@@ -68,10 +64,10 @@ void main()
 
     // There are a few ways to hide artifacts and inconsistencies. Making things go fast is one of them. :)
     // Ray origin, scene color, and surface postion vector.
-    vec3 ro = vec3(0, 0, iTime*3.), col = vec3(0), sp;
+    vec3 ro = vec3(0, 0, TIME*3.), col = vec3(0), sp;
 
     // Swivel the unit ray to look around the scene.
-    float cs = cos( iTime*.375 ), si = sin(iTime*.375);
+    float cs = cos( TIME*.375 ), si = sin(TIME*.375);
     rd.xz = mat2(cs, si,-si, cs)*rd.xz;
     rd.xy = mat2(cs, si,-si, cs)*rd.xy;
 
@@ -84,7 +80,7 @@ void main()
 
     // Surface distance threshold. Smaller numbers give a sharper object. I deliberately
     // wanted some blur, so bumped it up slightly.
-    float thD = .035; // + smoothstep(-0.2, 0.2, sin(iTime*0.75 - 3.14159*0.4))*0.025;
+    float thD = .035; // + smoothstep(-0.2, 0.2, sin(TIME*0.75 - 3.14159*0.4))*0.025;
 
     // Only a few iterations seemed to be enough. Obviously, more looks better, but is slower.
     for(int i=0; i<56; i++) {
@@ -141,5 +137,5 @@ void main()
 
     // Presenting the color to the screen -- Note that there isn't any gamma correction. That
     // was a style choice.
-    fragColor = vec4(max(col, 0.), 1);
+    gl_FragColor = vec4(max(col, 0.), 1);
 }

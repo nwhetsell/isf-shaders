@@ -9,10 +9,57 @@
         {
             "NAME": "inputImage",
             "TYPE": "image"
+        },
+        {
+            "NAME": "separation",
+            "LABEL": "Separation",
+            "TYPE": "float",
+            "DEFAULT": 1,
+            "MIN": 0,
+            "MAX": 10
         }
     ],
     "ISFVSN": "2"
 }*/
+/*
+contributors:  Inigo Quiles
+description: generate the SDF of a box
+use: <float> boxSDF( in <vec3> pos [, in <vec3> borders ] ) 
+*/
+#define FNC_BOXSDF 
+float boxSDF( vec3 p ) {
+    vec3 d = abs(p);
+    return min(max(d.x,max(d.y,d.z)),0.0) + length(max(d,0.0));
+}
+float boxSDF( vec3 p, vec3 b ) {
+    vec3 d = abs(p) - b;
+    return min(max(d.x,max(d.y,d.z)),0.0) + length(max(d,0.0));
+}
+
+/*
+description: generate the SDF of a cube
+use: <float> cubeSDF( in <vec3> pos, in <float> size ) 
+*/
+#define FNC_CUBESDF 
+float cubeSDF(vec3 p, float s) { return boxSDF(p, vec3(s)); }
+/*
+contributors:  Inigo Quiles
+description: repeat operation for 2D/3D SDFs 
+use: <vec4> opElongate( in <vec3> p, in <vec3> h )
+*/
+#define FNC_OPREPEAT 
+vec2 opRepeat( in vec2 p, in float s ) {
+    return mod(p+s*0.5,s)-s*0.5;
+}
+vec3 opRepeat( in vec3 p, in vec3 c ) {
+    return mod(p+0.5*c,c)-0.5*c;
+}
+vec2 opRepeat( in vec2 p, in vec2 lima, in vec2 limb, in float s ) {
+    return p-s*clamp(floor(p/s),lima,limb);
+}
+vec3 opRepeat( in vec3 p, in vec3 lima, in vec3 limb, in float s ) {
+    return p-s*clamp(floor(p/s),lima,limb);
+}
 /*
 contributors: Patricio Gonzalez Vivo
 description: 'Fix the aspect ratio of a space keeping things squared for you.'
@@ -44,13 +91,6 @@ float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
 
-#define fragColor gl_FragColor
-#define fragCoord gl_FragCoord.xy
-#define iDate DATE
-#define iFrame FRAMEINDEX
-#define iResolution RENDERSIZE
-#define iTime TIME
-#define iTimeDelta TIMEDELTA
 // Cheap vec3 to vec3 hash. Works well enough, but there are other ways.
 vec3 hash33(vec3 p){
     float n = sin(dot(p, vec3(7, 157, 113)));
@@ -63,30 +103,25 @@ float map(vec3 p){
     // space up a little.
     vec3 o = hash33(floor(p))*.2;
     // 3D space repetition.
-    p = fract(p + o) - .5;
+    vec3 s = vec3(separation);
+    p = opRepeat(p + o - 0.5 * s, s);
     // A bit of roundness. Used to give the cube faces a touch of convexity.
     float r = dot(p, p) - 0.21;
-    // Max of abs(x), abs(y) and abs(z) minus a constant gives a cube.
     // Adding a little bit of "r," above, rounds off the surfaces a bit.
-    p = abs(p);
-    return max(max(p.x, p.y), p.z)*.95 + r*.05 - .21;
-    // Alternative. Egg shapes... kind of.
-    //float perturb = sin(p.x*10.)*sin(p.y*10.)*sin(p.z*10.);
-    //p += hash33(floor(p))*.2;
-    //return length(fract(p)-.5) - .25 + perturb*.05;
+    return cubeSDF(p, 0.21) * 0.95 + r * 0.05;
 }
 void main()
 {
     // Screen coordinates.
-    vec2 uv = 0.5 * aspect(center(fragCoord / RENDERSIZE), RENDERSIZE);
+    vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
     // Unit direction ray. The last term is one of many ways to fish-lens the camera.
     // For a regular view, set "rd.z" to something like "0.5."
     vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv)*.5)*.5)); // Fish lens, for that 1337, but tryhardish, demo look. :)
     // There are a few ways to hide artifacts and inconsistencies. Making things go fast is one of them. :)
     // Ray origin, scene color, and surface postion vector.
-    vec3 ro = vec3(0, 0, iTime*3.), col = vec3(0), sp;
+    vec3 ro = vec3(0, 0, TIME*3.), col = vec3(0), sp;
     // Swivel the unit ray to look around the scene.
-    float cs = cos( iTime*.375 ), si = sin(iTime*.375);
+    float cs = cos( TIME*.375 ), si = sin(TIME*.375);
     rd.xz = mat2(cs, si,-si, cs)*rd.xz;
     rd.xy = mat2(cs, si,-si, cs)*rd.xy;
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
@@ -96,7 +131,7 @@ void main()
     float t=0., layers=0., d, aD;
     // Surface distance threshold. Smaller numbers give a sharper object. I deliberately
     // wanted some blur, so bumped it up slightly.
-    float thD = .035; // + smoothstep(-0.2, 0.2, sin(iTime*0.75 - 3.14159*0.4))*0.025;
+    float thD = .035; // + smoothstep(-0.2, 0.2, sin(TIME*0.75 - 3.14159*0.4))*0.025;
     // Only a few iterations seemed to be enough. Obviously, more looks better, but is slower.
     for(int i=0; i<56; i++) {
         // Break conditions. Anything that can help you bail early usually increases frame rate.
@@ -142,5 +177,5 @@ void main()
               dot(sin(rd.yzx*4. + sin(rd.zxy*4.)), vec3(.1666)) + .25);
     // Presenting the color to the screen -- Note that there isn't any gamma correction. That
     // was a style choice.
-    fragColor = vec4(max(col, 0.), 1);
+    gl_FragColor = vec4(max(col, 0.), 1);
 }
