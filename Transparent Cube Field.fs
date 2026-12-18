@@ -51,8 +51,16 @@
             "MAX": 5
         },
         {
-            "NAME": "rotationSpeed",
-            "LABEL": "Rotation speed",
+            "NAME": "rotationSpeedY",
+            "LABEL": "Rotation speed y",
+            "TYPE": "float",
+            "DEFAULT": -0.375,
+            "MIN": -1,
+            "MAX": 1
+        },
+        {
+            "NAME": "rotationSpeedZ",
+            "LABEL": "Rotation speed z",
             "TYPE": "float",
             "DEFAULT": 0.375,
             "MIN": -1,
@@ -147,6 +155,38 @@ vec4 random4(vec4 p4) {
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
 /*
+contributors: Patricio Gonzalez Vivo
+description: returns a 3x3 rotation matrix
+use: <mat3> rotate3dY(<float> radians)
+license:
+    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
+    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
+*/
+#define FNC_ROTATE3DY 
+mat3 rotate3dY(const in float r){
+    float c = cos(r);
+    float s = sin(r);
+    return mat3(vec3(c,0.,-s),
+                vec3(0.,1.,0.),
+                vec3(s,0.,c));
+}
+/*
+contributors: Patricio Gonzalez Vivo
+description: returns a 3x3 rotation matrix
+use: <mat3> rotate3dZ(<float> radians)
+license:
+    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
+    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
+*/
+#define FNC_ROTATE3DZ 
+mat3 rotate3dZ(const in float r){
+    float c = cos(r);
+    float s = sin(r);
+    return mat3(vec3(c,s,0.),
+                vec3(-s,c,0.),
+                vec3(0.,0.,1.));
+}
+/*
 contributors:  Inigo Quiles
 description: generate the SDF of a box
 use: <float> boxSDF( in <vec3> pos [, in <vec3> borders ] ) 
@@ -226,14 +266,11 @@ vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
 float map(vec3 p)
 {
-    // Creating the repeat cubes, with slightly convex faces. Standard,
-    // flat faced cubes don't capture the light quite as well.
-    // Cube center offset, to create a bit of disorder, which breaks the
-    // space up a little.
-    vec3 o = random3(floor(p)) * offsetFactor;
-    // 3D space repetition.
-    vec3 s = vec3(sdfSeparation);
-    p = opRepeat(p + o - 0.5 * s, s);
+    // Center offset to create a bit of disorder, which breaks the space up a
+    // little.
+    vec3 offset = random3(floor(p)) * offsetFactor;
+    p -= 0.5 * sdfSeparation;
+    p = opRepeat(p + offset, vec3(sdfSeparation));
     return opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
 }
 void main()
@@ -247,9 +284,7 @@ void main()
     // Ray origin, scene color, and surface postion vector.
     vec3 ro = vec3(0, 0, TIME * cameraVelocityZ), col = vec3(0), sp;
     // Swivel the unit ray to look around the scene.
-    float cs = cos(TIME * rotationSpeed), si = sin(TIME * rotationSpeed);
-    rd.xz = mat2(cs, si,-si, cs)*rd.xz;
-    rd.xy = mat2(cs, si,-si, cs)*rd.xy;
+    rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
     rd *= 0.985 + random3(rd)*.03;

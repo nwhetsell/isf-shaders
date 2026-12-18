@@ -51,8 +51,16 @@
             "MAX": 5
         },
         {
-            "NAME": "rotationSpeed",
-            "LABEL": "Rotation speed",
+            "NAME": "rotationSpeedY",
+            "LABEL": "Rotation speed y",
+            "TYPE": "float",
+            "DEFAULT": -0.375,
+            "MIN": -1,
+            "MAX": 1
+        },
+        {
+            "NAME": "rotationSpeedZ",
+            "LABEL": "Rotation speed z",
             "TYPE": "float",
             "DEFAULT": 0.375,
             "MIN": -1,
@@ -76,6 +84,8 @@ vec3 random3(vec3 p) {
     return fract(vec3(2097152, 262144, 32768) * sin(dot(p, vec3(7, 157, 113))));
 }
 #endif
+#include "lygia/math/rotate3dY.glsl"
+#include "lygia/math/rotate3dZ.glsl"
 #include "lygia/sdf/cubeSDF.glsl"
 #include "lygia/sdf/opRepeat.glsl"
 #include "lygia/sdf/opRound.glsl"
@@ -85,17 +95,12 @@ vec3 random3(vec3 p) {
 
 float map(vec3 p)
 {
-    // Creating the repeat cubes, with slightly convex faces. Standard,
-    // flat faced cubes don't capture the light quite as well.
+    // Center offset to create a bit of disorder, which breaks the space up a
+    // little.
+    vec3 offset = random3(floor(p)) * offsetFactor;
 
-    // Cube center offset, to create a bit of disorder, which breaks the
-    // space up a little.
-    vec3 o = random3(floor(p)) * offsetFactor;
-
-    // 3D space repetition.
-    vec3 s = vec3(sdfSeparation);
-    p = opRepeat(p + o - 0.5 * s, s);
-
+    p -= 0.5 * sdfSeparation;
+    p = opRepeat(p + offset, vec3(sdfSeparation));
     return opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
 }
 
@@ -113,9 +118,7 @@ void main()
     vec3 ro = vec3(0, 0, TIME * cameraVelocityZ), col = vec3(0), sp;
 
     // Swivel the unit ray to look around the scene.
-    float cs = cos(TIME * rotationSpeed), si = sin(TIME * rotationSpeed);
-    rd.xz = mat2(cs, si,-si, cs)*rd.xz;
-    rd.xy = mat2(cs, si,-si, cs)*rd.xy;
+    rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
 
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
