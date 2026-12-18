@@ -67,6 +67,85 @@
     ],
     "ISFVSN": "2"
 }*/
+// #define STRICT_RANDOM
+/*
+contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
+description: Pass a value and get some random normalize value between 0 and 1
+use: float random[2|3](<float|vec2|vec3> value)
+options:
+    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
+    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
+    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
+examples:
+    - /shaders/generative_random.frag
+license:
+    - MIT License (MIT) Copyright 2014, David Hoskins
+*/
+#define RANDOM_SCALE vec4(443.897, 441.423, .0973, .1099)
+#define FNC_RANDOM 
+float random(in float x) {
+    return fract(sin(x) * 43758.5453);
+}
+float random(in vec2 st) {
+    return fract(sin(dot(st.xy, vec2(12.9898, 78.233))) * 43758.5453);
+}
+float random(in vec3 pos) {
+    return fract(sin(dot(pos.xyz, vec3(70.9898, 78.233, 32.4355))) * 43758.5453123);
+}
+float random(in vec4 pos) {
+    float dot_product = dot(pos, vec4(12.9898,78.233,45.164,94.673));
+    return fract(sin(dot_product) * 43758.5453);
+}
+vec2 random2(float p) {
+    vec3 p3 = fract(vec3(p) * RANDOM_SCALE.xyz);
+    p3 += dot(p3, p3.yzx + 19.19);
+    return fract((p3.xx + p3.yz) * p3.zy);
+}
+vec2 random2(vec2 p) {
+    vec3 p3 = fract(p.xyx * RANDOM_SCALE.xyz);
+    p3 += dot(p3, p3.yzx + 19.19);
+    return fract((p3.xx + p3.yz) * p3.zy);
+}
+vec2 random2(vec3 p3) {
+    p3 = fract(p3 * RANDOM_SCALE.xyz);
+    p3 += dot(p3, p3.yzx + 19.19);
+    return fract((p3.xx + p3.yz) * p3.zy);
+}
+vec3 random3(float p) {
+    vec3 p3 = fract(vec3(p) * RANDOM_SCALE.xyz);
+    p3 += dot(p3, p3.yzx + 19.19);
+    return fract((p3.xxy + p3.yzz) * p3.zyx);
+}
+vec3 random3(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * RANDOM_SCALE.xyz);
+    p3 += dot(p3, p3.yxz + 19.19);
+    return fract((p3.xxy + p3.yzz) * p3.zyx);
+}
+vec3 random3(vec3 p) {
+    p = fract(p * RANDOM_SCALE.xyz);
+    p += dot(p, p.yxz + 19.19);
+    return fract((p.xxy + p.yzz) * p.zyx);
+}
+vec4 random4(float p) {
+    vec4 p4 = fract(p * RANDOM_SCALE);
+    p4 += dot(p4, p4.wzxy + 19.19);
+    return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
+vec4 random4(vec2 p) {
+    vec4 p4 = fract(p.xyxy * RANDOM_SCALE);
+    p4 += dot(p4, p4.wzxy + 19.19);
+    return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
+vec4 random4(vec3 p) {
+    vec4 p4 = fract(p.xyzx * RANDOM_SCALE);
+    p4 += dot(p4, p4.wzxy + 19.19);
+    return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
+vec4 random4(vec4 p4) {
+    p4 = fract(p4 * RANDOM_SCALE);
+    p4 += dot(p4, p4.wzxy + 19.19);
+    return fract((p4.xxyz + p4.yzzw) * p4.zywx);
+}
 /*
 contributors:  Inigo Quiles
 description: generate the SDF of a box
@@ -145,18 +224,13 @@ license:
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-
-// Cheap vec3 to vec3 hash. Works well enough, but there are other ways.
-vec3 hash33(vec3 p){
-    float n = sin(dot(p, vec3(7, 157, 113)));
-    return fract(vec3(2097152, 262144, 32768)*n);
-}
-float map(vec3 p){
+float map(vec3 p)
+{
     // Creating the repeat cubes, with slightly convex faces. Standard,
     // flat faced cubes don't capture the light quite as well.
     // Cube center offset, to create a bit of disorder, which breaks the
     // space up a little.
-    vec3 o = hash33(floor(p)) * offsetFactor;
+    vec3 o = random3(floor(p)) * offsetFactor;
     // 3D space repetition.
     vec3 s = vec3(sdfSeparation);
     p = opRepeat(p + o - 0.5 * s, s);
@@ -178,7 +252,7 @@ void main()
     rd.xy = mat2(cs, si,-si, cs)*rd.xy;
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
-    rd *= 0.985 + hash33(rd)*.03;
+    rd *= 0.985 + random3(rd)*.03;
     // Ray distance, bail out layer number, surface distance and normalized accumulated distance.
     float t=0., layers=0., d, aD;
     // Surface distance threshold. Smaller numbers give a sharper object. I deliberately

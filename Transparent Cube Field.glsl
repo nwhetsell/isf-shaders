@@ -68,25 +68,29 @@
     "ISFVSN": "2"
 }*/
 
+// #define STRICT_RANDOM
+#ifndef STRICT_RANDOM
+#include "lygia/generative/random.glsl"
+#else
+vec3 random3(vec3 p) {
+    return fract(vec3(2097152, 262144, 32768) * sin(dot(p, vec3(7, 157, 113))));
+}
+#endif
 #include "lygia/sdf/cubeSDF.glsl"
 #include "lygia/sdf/opRepeat.glsl"
 #include "lygia/sdf/opRound.glsl"
 #include "lygia/space/aspect.glsl"
 #include "lygia/space/center.glsl"
 
-// Cheap vec3 to vec3 hash. Works well enough, but there are other ways.
-vec3 hash33(vec3 p){
-    float n = sin(dot(p, vec3(7, 157, 113)));
-    return fract(vec3(2097152, 262144, 32768)*n);
-}
 
-float map(vec3 p){
+float map(vec3 p)
+{
     // Creating the repeat cubes, with slightly convex faces. Standard,
     // flat faced cubes don't capture the light quite as well.
 
     // Cube center offset, to create a bit of disorder, which breaks the
     // space up a little.
-    vec3 o = hash33(floor(p)) * offsetFactor;
+    vec3 o = random3(floor(p)) * offsetFactor;
 
     // 3D space repetition.
     vec3 s = vec3(sdfSeparation);
@@ -115,7 +119,7 @@ void main()
 
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
-    rd *= 0.985 + hash33(rd)*.03;
+    rd *= 0.985 + random3(rd)*.03;
 
     // Ray distance, bail out layer number, surface distance and normalized accumulated distance.
     float t=0., layers=0., d, aD;
