@@ -1,0 +1,27 @@
+diff --git a/lighting/raymarch/cast.glsl b/lighting/raymarch/cast.glsl
+index bfe1629d..402e72df 100644
+--- a/lighting/raymarch/cast.glsl
++++ b/lighting/raymarch/cast.glsl
+@@ -23,6 +23,13 @@ use: <float> castRay( in <vec3> pos, in <vec3> nor )
+ #define RAYMARCH_MIN_HIT_DIST 0.00001 * t
+ #endif
+ 
++#ifndef FNC_RAYMARCH_INCREMENT
++#define FNC_RAYMARCH_INCREMENT
++float raymarchIncrement(Material res) {
++    return res.sdf;
++}
++#endif
++
+ #ifndef FNC_RAYMARCH_CAST
+ #define FNC_RAYMARCH_CAST
+ 
+@@ -43,7 +50,7 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
+         if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax) 
+             break;
+         m = res;
+-        t += res.sdf;
++        t += raymarchIncrement(res);
+     }
+ 
+     #if defined(RAYMARCH_BACKGROUND) || defined(RAYMARCH_FLOOR)

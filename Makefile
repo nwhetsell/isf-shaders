@@ -108,4 +108,6 @@ Suture\ Fluid.fs: Suture\ Fluid.glsl
 The\ Weave.fs: The\ Weave.glsl
 	clang $(clang_options) --output="$@" "$<"
 Transparent\ Cube\ Field.fs: Transparent\ Cube\ Field.glsl
-	clang $(clang_options) --output="$@" "$<"
+	cd lygia; git apply ../'Transparent Cube Field.patch'
+	clang $(clang_options) -fno-directives-only -D__VERSION__=300 --output="$@" "$<"
+	cd lygia; git reset --hard

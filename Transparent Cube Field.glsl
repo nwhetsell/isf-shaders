@@ -84,6 +84,20 @@ vec3 random3(vec3 p) {
     return fract(vec3(2097152, 262144, 32768) * sin(dot(p, vec3(7, 157, 113))));
 }
 #endif
+#include "lygia/lighting/material/new.glsl"
+#include "lygia/lighting/material/zero.glsl"
+#define RAYMARCH_SAMPLES 56
+float distanceThreshold = 0.035;
+#define RAYMARCH_MIN_DIST -distanceThreshold * 1.5
+#define RAYMARCH_MAX_DIST 10.
+#define RAYMARCH_MIN_HIT_DIST 0.
+#define FNC_RAYMARCH_INCREMENT
+float raymarchIncrement(Material res) {
+    return max(abs(res.sdf) * 0.7, distanceThreshold * 1.5);
+}
+#define RAYMARCH_ABS_DIST
+#include "lygia/lighting/raymarch/cast.glsl"
+#include "lygia/math/cubic.glsl"
 #include "lygia/math/rotate3dY.glsl"
 #include "lygia/math/rotate3dZ.glsl"
 #include "lygia/sdf/cubeSDF.glsl"
@@ -93,7 +107,11 @@ vec3 random3(vec3 p) {
 #include "lygia/space/center.glsl"
 
 
-float map(vec3 p)
+float t = RAYMARCH_MIN_DIST;
+vec3 color = vec3(0);
+int layers = 0;
+
+Material raymarchMap(vec3 p)
 {
     // Center offset to create a bit of disorder, which breaks the space up a
     // little.
@@ -101,7 +119,24 @@ float map(vec3 p)
 
     p -= 0.5 * sdfSeparation;
     p = opRepeat(p + offset, vec3(sdfSeparation));
-    return opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
+
+    Material mat = materialNew();
+    mat.sdf = opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
+
+    // Normalized distance from the surface threshold value to our current isosurface value.
+    float normalizedDistance = (distanceThreshold - abs(mat.sdf) * 15. / 16.) / distanceThreshold;
+
+    // If we're within the surface threshold, accumulate some color.
+    if (normalizedDistance > 0.) {
+        // Smoothly interpolate the accumulated surface distance value, then apply some
+        // basic falloff (fog, if you prefer) using the camera to surface distance t.
+        color += cubic(normalizedDistance) / (1. + t*t * 0.25) * 0.2;
+        layers++;
+    }
+
+    t += raymarchIncrement(mat);
+
+    return mat;
 }
 
 void main()
@@ -109,84 +144,43 @@ void main()
     // Screen coordinates.
     vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
 
+    vec3 ro = vec3(0, 0, TIME * cameraVelocityZ);
+
     // Unit direction ray. The last term is one of many ways to fish-lens the camera.
     // For a regular view, set "rd.z" to something like "0.5."
     vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv)*.5)*.5)); // Fish lens, for that 1337, but tryhardish, demo look. :)
-
-    // There are a few ways to hide artifacts and inconsistencies. Making things go fast is one of them. :)
-    // Ray origin, scene color, and surface postion vector.
-    vec3 ro = vec3(0, 0, TIME * cameraVelocityZ), col = vec3(0), sp;
 
     // Swivel the unit ray to look around the scene.
     rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
 
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
-    rd *= 0.985 + random3(rd)*.03;
+    rd *= 0.985 + random3(rd) * 0.03;
 
-    // Ray distance, bail out layer number, surface distance and normalized accumulated distance.
-    float t=0., layers=0., d, aD;
-
-    // Surface distance threshold. Smaller numbers give a sharper object. I deliberately
-    // wanted some blur, so bumped it up slightly.
-    float thD = .035; // + smoothstep(-0.2, 0.2, sin(TIME*0.75 - 3.14159*0.4))*0.025;
-
-    // Only a few iterations seemed to be enough. Obviously, more looks better, but is slower.
-    for(int i=0; i<56; i++) {
-        // Break conditions. Anything that can help you bail early usually increases frame rate.
-        if(layers>15. || col.x>1. || t>10.)
-            break;
-
-        // Current ray postion. Slightly redundant here, but sometimes you may wish to reuse
-        // it during the accumulation stage.
-        sp = ro + rd*t;
-
-        d = map(sp); // Distance to nearest point in the cube field.
-
-        // If we get within a certain distance of the surface, accumulate some surface values.
-        // Values further away have less influence on the total.
-        //
-        // aD - Accumulated distance. I interpolated aD on a whim (see below), because it seemed
-        // to look nicer.
-        //
-        // 1/.(1. + t*t*.25) - Basic distance attenuation. Feel free to substitute your own.
-
-        // Normalized distance from the surface threshold value to our current isosurface value.
-        aD = (thD-abs(d)*15./16.)/thD;
-
-        // If we're within the surface threshold, accumulate some color.
-        // Two "if" statements in a shader loop makes me nervous. I don't suspect there'll be any
-        // problems, but if there are, let us know.
-        if(aD>0.) {
-            // Smoothly interpolate the accumulated surface distance value, then apply some
-            // basic falloff (fog, if you prefer) using the camera to surface distance, "t."
-            col += aD*aD*(3. - 2.*aD)/(1. + t*t*.25)*.2;
-            layers++;
-        }
-
-        // Kind of weird the way this works. I think not allowing the ray to hone in properly is
-        // the very thing that gives an even spread of values. The figures are based on a bit of
-        // knowledge versus trial and error. If you have a faster computer, feel free to tweak
-        // them a bit.
-        t += max(abs(d)*.7, thD*1.5);
-    }
+    raymarchCast(ro, rd);
 
     // I'm virtually positive "col" doesn't drop below zero, but just to be safe...
-    col = max(col, 0.);
+    color = max(color, 0.);
 
     if (colorize) {
         // Mixing the greytone color and some firey orange with a sinusoidal pattern that
         // was completely made up on the spot.
-        col = mix(col, pow(col.x*vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
-                  dot(sin(rd.yzx*8. + sin(rd.zxy*8.)), vec3(.1666)) + .4);
+        color = mix(
+            color,
+            pow(color.x * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
+            dot(sin(rd.yzx * 8. + sin(rd.zxy * 8.)), vec3(1./6.)) + 0.4
+        );
 
         // Doing the same again, but this time mixing in some green. I might have gone overboard
         // applying this step. Commenting it out probably looks more sophisticated.
-        col = mix(col, vec3(col.x*col.x*.85, col.x, col.x*col.x*.3),
-                  dot(sin(rd.yzx*4. + sin(rd.zxy*4.)), vec3(.1666)) + .25);
+        color = mix(
+            color,
+            vec3(color.r*color.r * 0.85, color.r, color.r*color.r * 0.3),
+            dot(sin(rd.yzx * 4. + sin(rd.zxy * 4.)), vec3(1./6.)) + 0.25
+        );
     }
 
     // Presenting the color to the screen -- Note that there isn't any gamma correction. That
     // was a style choice.
-    gl_FragColor = vec4(max(col, 0.), 1);
+    gl_FragColor = vec4(max(color, 0.), 1);
 }
