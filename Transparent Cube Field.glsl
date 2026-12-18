@@ -11,7 +11,7 @@
             "TYPE": "image"
         },
         {
-            "NAME": "cubeSize",
+            "NAME": "sdfSize",
             "LABEL": "Size",
             "TYPE": "float",
             "DEFAULT": 0.21,
@@ -19,7 +19,7 @@
             "MAX": 10
         },
         {
-            "NAME": "separation",
+            "NAME": "sdfSeparation",
             "LABEL": "Separation",
             "TYPE": "float",
             "DEFAULT": 1,
@@ -41,6 +41,28 @@
             "DEFAULT": 0.05,
             "MIN": -10,
             "MAX": 10
+        },
+        {
+            "NAME": "cameraVelocityZ",
+            "LABEL": "Camera velocity z",
+            "TYPE": "float",
+            "DEFAULT": 3,
+            "MIN": -5,
+            "MAX": 5
+        },
+        {
+            "NAME": "rotationSpeed",
+            "LABEL": "Rotation speed",
+            "TYPE": "float",
+            "DEFAULT": 0.375,
+            "MIN": -1,
+            "MAX": 1
+        },
+        {
+            "NAME": "colorize",
+            "LABEL": "Colorize",
+            "TYPE": "bool",
+            "DEFAULT": true
         }
     ],
     "ISFVSN": "2"
@@ -58,7 +80,6 @@ vec3 hash33(vec3 p){
     return fract(vec3(2097152, 262144, 32768)*n);
 }
 
-
 float map(vec3 p){
     // Creating the repeat cubes, with slightly convex faces. Standard,
     // flat faced cubes don't capture the light quite as well.
@@ -68,10 +89,10 @@ float map(vec3 p){
     vec3 o = hash33(floor(p)) * offsetFactor;
 
     // 3D space repetition.
-    vec3 s = vec3(separation);
+    vec3 s = vec3(sdfSeparation);
     p = opRepeat(p + o - 0.5 * s, s);
 
-    return opRound(cubeSDF(p, cubeSize) * 0.95, (cubeSize - dot(p, p)) * roundness);
+    return opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
 }
 
 void main()
@@ -85,10 +106,10 @@ void main()
 
     // There are a few ways to hide artifacts and inconsistencies. Making things go fast is one of them. :)
     // Ray origin, scene color, and surface postion vector.
-    vec3 ro = vec3(0, 0, TIME*3.), col = vec3(0), sp;
+    vec3 ro = vec3(0, 0, TIME * cameraVelocityZ), col = vec3(0), sp;
 
     // Swivel the unit ray to look around the scene.
-    float cs = cos( TIME*.375 ), si = sin(TIME*.375);
+    float cs = cos(TIME * rotationSpeed), si = sin(TIME * rotationSpeed);
     rd.xz = mat2(cs, si,-si, cs)*rd.xz;
     rd.xy = mat2(cs, si,-si, cs)*rd.xy;
 
@@ -146,15 +167,17 @@ void main()
     // I'm virtually positive "col" doesn't drop below zero, but just to be safe...
     col = max(col, 0.);
 
-    // Mixing the greytone color and some firey orange with a sinusoidal pattern that
-    // was completely made up on the spot.
-    col = mix(col, pow(col.x*vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
-              dot(sin(rd.yzx*8. + sin(rd.zxy*8.)), vec3(.1666)) + .4);
+    if (colorize) {
+        // Mixing the greytone color and some firey orange with a sinusoidal pattern that
+        // was completely made up on the spot.
+        col = mix(col, pow(col.x*vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
+                  dot(sin(rd.yzx*8. + sin(rd.zxy*8.)), vec3(.1666)) + .4);
 
-    // Doing the same again, but this time mixing in some green. I might have gone overboard
-    // applying this step. Commenting it out probably looks more sophisticated.
-    col = mix(col, vec3(col.x*col.x*.85, col.x, col.x*col.x*.3),
-              dot(sin(rd.yzx*4. + sin(rd.zxy*4.)), vec3(.1666)) + .25);
+        // Doing the same again, but this time mixing in some green. I might have gone overboard
+        // applying this step. Commenting it out probably looks more sophisticated.
+        col = mix(col, vec3(col.x*col.x*.85, col.x, col.x*col.x*.3),
+                  dot(sin(rd.yzx*4. + sin(rd.zxy*4.)), vec3(.1666)) + .25);
+    }
 
     // Presenting the color to the screen -- Note that there isn't any gamma correction. That
     // was a style choice.
