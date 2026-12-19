@@ -26,6 +26,7 @@ options_by_shader = {
     "Mountain Structures": "-D__VERSION__=300",
     "Mountains": "-D__VERSION__=300",
     "Path traced GI": "-fno-directives-only -D__VERSION__=300",
+    "Transparent Cube Field": "-fno-directives-only -D__VERSION__=300",
 }
 
 shaders = []
