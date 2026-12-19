@@ -67,6 +67,38 @@
             "MAX": 1
         },
         {
+            "NAME": "brightness",
+            "LABEL": "Brightness",
+            "TYPE": "float",
+            "DEFAULT": 0.2,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
+            "NAME": "fisheyeAmount",
+            "LABEL": "Fisheye amount",
+            "TYPE": "float",
+            "DEFAULT": 0.5,
+            "MIN": 0,
+            "MAX": 5
+        },
+        {
+            "NAME": "rayIncrementFactor",
+            "LABEL": "Ray increment factor",
+            "TYPE": "float",
+            "DEFAULT": 0.7,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
+            "NAME": "rayIncrementOffset",
+            "LABEL": "Ray increment offset",
+            "TYPE": "float",
+            "DEFAULT": 1.2,
+            "MIN": 0,
+            "MAX": 2
+        },
+        {
             "NAME": "colorize",
             "LABEL": "Colorize",
             "TYPE": "bool",
@@ -804,7 +836,7 @@ Material materialZero() {
 
 float distanceThreshold = 0.035;
 float raymarchIncrement(Material res) {
-    return max(abs(res.sdf) * 0.7, distanceThreshold * 1.5);
+    return max(abs(res.sdf) * rayIncrementFactor, distanceThreshold * (1. - rayIncrementFactor + rayIncrementOffset));
 }
 /*
 contributors: Patricio Gonzalez Vivo
@@ -1549,7 +1581,7 @@ description: Cast a ray
 use: <float> castRay( in <vec3> pos, in <vec3> nor ) 
 */
 Material raymarchCast( in vec3 ro, in vec3 rd ) {
-    float tmin = -distanceThreshold * 1.5;
+    float tmin = 0.;
     float tmax = 10.;
     float t = tmin;
     Material m = materialNew();
@@ -1710,12 +1742,12 @@ license:
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-float t = -distanceThreshold * 1.5;
+float t = 0.;
 vec3 color = vec3(0);
-int layers = 0;
 Material raymarchMap(vec3 p)
 {
-    // Center offset to create a bit of disorder, which breaks the space up a little.
+    // Center offset to create a bit of disorder, which breaks the space up a
+    // little.
     vec3 offset = random3(floor(p)) * offsetFactor;
     p -= 0.5 * sdfSeparation;
     p = opRepeat(p + offset, vec3(sdfSeparation));
@@ -1727,27 +1759,23 @@ Material raymarchMap(vec3 p)
     if (normalizedDistance > 0.) {
         // Smoothly interpolate the accumulated surface distance value, then apply some
         // basic falloff (fog, if you prefer) using the camera to surface distance t.
-        color += cubic(normalizedDistance) / (1. + t*t * 0.25) * 0.2;
-        layers++;
+        color += cubic(normalizedDistance) / (1. + t*t * 0.25) * brightness;
     }
     t += raymarchIncrement(mat);
     return mat;
 }
 void main()
 {
-    // Screen coordinates.
     vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
     vec3 ro = vec3(0, 0, TIME * cameraVelocityZ);
-    // Unit direction ray. The last term is one of many ways to fish-lens the camera.
-    // For a regular view, set "rd.z" to something like "0.5."
-    vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv)*.5)*.5)); // Fish lens, for that 1337, but tryhardish, demo look. :)
+    vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv) * fisheyeAmount) * 0.5));
     // Swivel the unit ray to look around the scene.
     rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
     // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
     // something hard core, like global illumination, is happening. :)
     rd *= 0.985 + random3(rd) * 0.03;
     raymarchCast(ro, rd);
-    // I'm virtually positive "col" doesn't drop below zero, but just to be safe...
+    // I'm virtually positive color doesn't drop below zero, but just to be safe...
     color = max(color, 0.);
     if (colorize) {
         // Mixing the greytone color and some firey orange with a sinusoidal pattern that

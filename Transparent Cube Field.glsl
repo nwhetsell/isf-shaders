@@ -67,6 +67,38 @@
             "MAX": 1
         },
         {
+            "NAME": "brightness",
+            "LABEL": "Brightness",
+            "TYPE": "float",
+            "DEFAULT": 0.2,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
+            "NAME": "fisheyeAmount",
+            "LABEL": "Fisheye amount",
+            "TYPE": "float",
+            "DEFAULT": 0.5,
+            "MIN": 0,
+            "MAX": 5
+        },
+        {
+            "NAME": "rayIncrementFactor",
+            "LABEL": "Ray increment factor",
+            "TYPE": "float",
+            "DEFAULT": 0.7,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
+            "NAME": "rayIncrementOffset",
+            "LABEL": "Ray increment offset",
+            "TYPE": "float",
+            "DEFAULT": 1.2,
+            "MIN": 0,
+            "MAX": 2
+        },
+        {
             "NAME": "colorize",
             "LABEL": "Colorize",
             "TYPE": "bool",
@@ -88,12 +120,12 @@ vec3 random3(vec3 p) {
 #include "lygia/lighting/material/zero.glsl"
 #define RAYMARCH_SAMPLES 56
 float distanceThreshold = 0.035;
-#define RAYMARCH_MIN_DIST -distanceThreshold * 1.5
+#define RAYMARCH_MIN_DIST 0.
 #define RAYMARCH_MAX_DIST 10.
 #define RAYMARCH_MIN_HIT_DIST 0.
 #define FNC_RAYMARCH_INCREMENT
 float raymarchIncrement(Material res) {
-    return max(abs(res.sdf) * 0.7, distanceThreshold * 1.5);
+    return max(abs(res.sdf) * rayIncrementFactor, distanceThreshold * (1. - rayIncrementFactor + rayIncrementOffset));
 }
 #define RAYMARCH_ABS_DIST
 #include "lygia/lighting/raymarch/cast.glsl"
@@ -109,7 +141,6 @@ float raymarchIncrement(Material res) {
 
 float t = RAYMARCH_MIN_DIST;
 vec3 color = vec3(0);
-int layers = 0;
 
 Material raymarchMap(vec3 p)
 {
@@ -130,8 +161,7 @@ Material raymarchMap(vec3 p)
     if (normalizedDistance > 0.) {
         // Smoothly interpolate the accumulated surface distance value, then apply some
         // basic falloff (fog, if you prefer) using the camera to surface distance t.
-        color += cubic(normalizedDistance) / (1. + t*t * 0.25) * 0.2;
-        layers++;
+        color += cubic(normalizedDistance) / (1. + t*t * 0.25) * brightness;
     }
 
     t += raymarchIncrement(mat);
@@ -141,14 +171,10 @@ Material raymarchMap(vec3 p)
 
 void main()
 {
-    // Screen coordinates.
     vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
 
     vec3 ro = vec3(0, 0, TIME * cameraVelocityZ);
-
-    // Unit direction ray. The last term is one of many ways to fish-lens the camera.
-    // For a regular view, set "rd.z" to something like "0.5."
-    vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv)*.5)*.5)); // Fish lens, for that 1337, but tryhardish, demo look. :)
+    vec3 rd = normalize(vec3(uv, (1. - dot(uv, uv) * fisheyeAmount) * 0.5));
 
     // Swivel the unit ray to look around the scene.
     rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
@@ -159,7 +185,7 @@ void main()
 
     raymarchCast(ro, rd);
 
-    // I'm virtually positive "col" doesn't drop below zero, but just to be safe...
+    // I'm virtually positive color doesn't drop below zero, but just to be safe...
     color = max(color, 0.);
 
     if (colorize) {
