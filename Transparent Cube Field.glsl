@@ -141,7 +141,6 @@ float raymarchIncrement(Material res) {
 
 float t = RAYMARCH_MIN_DIST;
 vec3 color = vec3(0);
-
 Material raymarchMap(vec3 p)
 {
     // Center offset to create a bit of disorder, which breaks the space up a
@@ -154,16 +153,16 @@ Material raymarchMap(vec3 p)
     Material mat = materialNew();
     mat.sdf = opRound(cubeSDF(p, sdfSize) * 0.95, (sdfSize - dot(p, p)) * roundness);
 
-    // Normalized distance from the surface threshold value to our current isosurface value.
-    float normalizedDistance = (distanceThreshold - abs(mat.sdf) * 15. / 16.) / distanceThreshold;
-
-    // If we're within the surface threshold, accumulate some color.
+    // Normalized distance from the surface threshold value to our current
+    // isosurface value.
+    float normalizedDistance = 1. - abs(mat.sdf) / distanceThreshold * 15./16.;
+    // If we’re within the surface threshold, accumulate some color.
     if (normalizedDistance > 0.) {
-        // Smoothly interpolate the accumulated surface distance value, then apply some
-        // basic falloff (fog, if you prefer) using the camera to surface distance t.
+        // Smoothly interpolate the accumulated surface distance value, then
+        // apply some basic falloff (fog, if you prefer) using the camera to
+        // surface distance t.
         color += cubic(normalizedDistance) / (1. + t*t * 0.25) * brightness;
     }
-
     t += raymarchIncrement(mat);
 
     return mat;
@@ -179,26 +178,25 @@ void main()
     // Swivel the unit ray to look around the scene.
     rd = rotate3dZ(TIME * rotationSpeedZ) * rotate3dY(TIME * rotationSpeedY) * rd;
 
-    // Unit ray jitter is another way to hide artifacts. It can also trick the viewer into believing
-    // something hard core, like global illumination, is happening. :)
+    // Unit ray jitter is a way to hide artifacts. It can also trick the viewer
+    // into believing something hard core, like global illumination, is
+    // happening.
     rd *= 0.985 + random3(rd) * 0.03;
 
     raymarchCast(ro, rd);
 
-    // I'm virtually positive color doesn't drop below zero, but just to be safe...
     color = max(color, 0.);
 
     if (colorize) {
-        // Mixing the greytone color and some firey orange with a sinusoidal pattern that
-        // was completely made up on the spot.
+        // Mixing the greytone color and some fiery orange with a sinusoidal
+        // pattern that was completely made up on the spot.
         color = mix(
             color,
             pow(color.x * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
             dot(sin(rd.yzx * 8. + sin(rd.zxy * 8.)), vec3(1./6.)) + 0.4
         );
 
-        // Doing the same again, but this time mixing in some green. I might have gone overboard
-        // applying this step. Commenting it out probably looks more sophisticated.
+        // Doing the same again, but this time mixing in some green.
         color = mix(
             color,
             vec3(color.r*color.r * 0.85, color.r, color.r*color.r * 0.3),
@@ -206,7 +204,5 @@ void main()
         );
     }
 
-    // Presenting the color to the screen -- Note that there isn't any gamma correction. That
-    // was a style choice.
     gl_FragColor = vec4(max(color, 0.), 1);
 }
