@@ -552,7 +552,7 @@ void main()
 
         vec3 volumeAbsorption = vec3(1);
         vec3 volumeColor = vec3(0);
-        float t = fogStepDistance * random(gl_FragCoord.xy /  1024.);
+        float t = fogStepDistance * random(gl_FragCoord.xy / 1024.);
         for (int i = 0; i < FOG_STEP_COUNT; i++) {
             volumeAbsorption *= fogStepAbsorption;
             volumeColor += fogStepColor * volumeAbsorption * directLight(camera.pos + dir * t, -lightDirection);
