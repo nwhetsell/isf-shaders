@@ -382,20 +382,6 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
     </td>
   </tr>
   <tr>
-    <td><a href="Spectral%20Dispersion.glsl">Spectral Dispersion</a></td>
-    <td><a href="https://www.shadertoy.com/user/zhukovfx">zhukovfx</a></td>
-    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-3.0.html">CC-BY-NC-SA-3.0</a></td>
-    <td>
-      <ul>
-        <li><a href="https://www.shadertoy.com/view/7ffyDj">Shadertoy</a></li>
-        <li><a href="https://editor.isf.video/shaders/">ISF</a></li>
-      </ul>
-    </td>
-    <td>
-      <img width="197" alt="Screenshot of “Spectral Dispersion” shader" src="https://github.com/user-attachments/assets/"/>
-    </td>
-  </tr>
-  <tr>
     <td><a href="Strange%20Cloud.glsl">Strange Cloud</a></td>
     <td><a href="https://github.com/loicvdb">loicvdb</a></td>
     <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
