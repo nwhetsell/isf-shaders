@@ -454,15 +454,15 @@ For screenshots, image sizes and corresponding ImageMagick -crop arguments are:
 <tr>
     <td><a href="Transparent%20Cube%20Field.glsl">Transparent Cube Field</a></td>
     <td><a href="https://www.shadertoy.com/user/Shane">Shane</a></td>
-    <td>n/a</td>
+    <td><a href="https://spdx.org/licenses/CC-BY-NC-SA-4.0.html">CC-BY-NC-SA-4.0</a></td>
     <td>
       <ul>
         <li><a href="https://www.shadertoy.com/view/ll2SRy">Shadertoy</a></li>
-        <li><a href="https://editor.isf.video/shaders/">ISF</a></li>
+        <li><a href="https://editor.isf.video/shaders/6b2688af0a8c89001d6ee3d7">ISF</a></li>
       </ul>
     </td>
     <td>
-      <img width="197" alt="Screenshot of “Transparent Cube Field” shader" src="https://github.com/user-attachments/assets/"/>
+      <img width="197" alt="Screenshot of “Transparent Cube Field” shader" src="https://github.com/user-attachments/assets/191c8440-4752-4782-8a3f-2be2eb8f9539"/>
     </td>
   </tr>
 </table>
