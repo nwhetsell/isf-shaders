@@ -1,15 +1,10 @@
 /*{
     "CATEGORIES": [
-        "Filter",
         "Generator"
     ],
     "CREDIT": "Shane <https://www.shadertoy.com/user/Shane>",
     "DESCRIPTION": "Transparent cube field, converted from <https://www.shadertoy.com/view/ll2SRy>",
     "INPUTS": [
-        {
-            "NAME": "inputImage",
-            "TYPE": "image"
-        },
         {
             "NAME": "sdfSize",
             "LABEL": "Size",
