@@ -117,11 +117,6 @@
     ]
 }*/
 
-// #define ISF_EDITOR_WEBSITE
-#ifdef ISF_EDITOR_WEBSITE
-vec4 texture(sampler2D, vec2);
-#endif
-
 #include "lygia/color/luminance.glsl"
 #include "lygia/generative/random.glsl"
 #define GAUSSIANBLUR1D_SAMPLER_FNC(TEX, UV) IMG_NORM_PIXEL(TEX, UV)
