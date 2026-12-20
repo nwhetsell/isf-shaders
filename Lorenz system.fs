@@ -79,24 +79,10 @@
         }
     ]
 }*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_SATURATE 
 #define saturate(V) clamp(V, 0.0, 1.0)
-
-/*
-contributors: Inigo Quiles
-description: Segment SDF
-use: lineSDF(<vec2> st, <vec2> A, <vec2> B)
-*/
 #define FNC_LINESDF 
 float lineSDF( in vec2 st, in vec2 a, in vec2 b ) {
     vec2 b_to_a = b - a;
@@ -105,43 +91,19 @@ float lineSDF( in vec2 st, in vec2 a, in vec2 b ) {
     return length(to_a - h * b_to_a );
 }
 float lineSDF(vec3 p, vec3 a, vec3 b) {
-    //https://mathworld.wolfram.com/Point-LineDistance3-Dimensional.html
     return length(cross(p - a, p - b))/length(b - a);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Fix the aspect ratio of a space keeping things squared for you.'
-use: <vec2> aspect(<vec2> st, <vec2> st_size)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ASPECT 
 vec2 aspect(vec2 st, vec2 s) {
     st.x = st.x * (s.x / s.y);
     return st;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_CENTER 
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-// https://en.wikipedia.org/wiki/Single-precision_floating-point_format#Notable_single-precision_cases
 #define FLT_MAX 3.402823466e+38
 #define SQRT1_2 0.7071067811865475244008443621048
-// Calculate the next position
 vec3 Integrate(vec3 cur, float dt)
 {
     vec3 next = vec3(
@@ -167,14 +129,11 @@ void main()
     }
     float c = smoothstep(FOCUS / RENDERSIZE.y, 0., dist);
     c += (INTENSITY / 8.5) * exp(-1000. * dist*dist);
-    // Pixel (0,0) saves the current position.
     if (floor(gl_FragCoord.xy) == vec2(0)) {
         if (FRAMEINDEX == 0) {
-            // Set up initial conditions.
             vec3 start = vec3(0.1, 0.001, 0);
             gl_FragColor = vec4(start, 0);
         } else {
-            // Save current position.
             gl_FragColor = vec4(next, 0);
         }
     } else {

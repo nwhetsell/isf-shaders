@@ -40,28 +40,10 @@
     ],
     "ISFVSN": "2"
 }*/
-// #define ISF_EDITOR_WEBSITE
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_SATURATE 
 #define saturate(V) clamp(V, 0.0, 1.0)
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Converts a hue value to a RGB vec3 color.'
-use: <vec3> hue2rgb(<float> hue)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_HUE2RGB 
 vec3 hue2rgb(const in float hue) {
     float R = abs(hue * 6.0 - 3.0) - 1.0;
@@ -69,15 +51,6 @@ vec3 hue2rgb(const in float hue) {
     float B = 2.0 - abs(hue * 6.0 - 4.0);
     return saturate(vec3(R,G,B));
 }
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Converts a HSL color to linear RGB'
-use: <vec3|vec4> hsl2rgb(<vec3|vec4> hsl)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_HSL2RGB 
 vec3 hsl2rgb(const in vec3 hsl) {
     vec3 rgb = hue2rgb(hsl.x);
@@ -85,14 +58,6 @@ vec3 hsl2rgb(const in vec3 hsl) {
     return (rgb - 0.5) * C + hsl.z;
 }
 vec4 hsl2rgb(const in vec4 hsl) { return vec4(hsl2rgb(hsl.xyz), hsl.w); }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 2x2 rotation matrix
-use: <mat2> rotate2d(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE2D 
 mat2 rotate2d(const in float r){
     float c = cos(r);

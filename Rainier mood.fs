@@ -61,21 +61,10 @@
     ],
     "ISFVSN": "2"
 }*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define RANDOM_HIGHER_RANGE 
 #define RANDOM_SINLESS 
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 #define RANDOM_SCALE vec4(.1031, .1030, .0973, .1099)
 #define FNC_RANDOM 
 float random(in float x) {
@@ -149,7 +138,6 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-// Maximum number of cells a ripple can cross.
 #define MAX_RADIUS 2
 void main()
 {

@@ -64,15 +64,10 @@
     ],
     "ISFVSN": "2"
 }*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 vec2 scaledRandom(vec2);
 #define GNOISE2_NOISE2_FNC(UV) scaledRandom(UV)
-/*
-contributors: Inigo Quiles
-description: cubic polynomial https://iquilezles.org/articles/smoothsteps/
-use: <float|vec2|vec3|vec4> cubic(<float|vec2|vec3|vec4> value[, <float> in, <float> out]);
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-*/
 #define FNC_CUBIC 
 float cubic(const in float v) { return v*v*(3.0-2.0*v); }
 vec2 cubic(const in vec2 v) { return v*v*(3.0-2.0*v); }
@@ -111,7 +106,6 @@ vec4 cubic(const in vec4 v, in float slope0, in float slope1) {
     return a * v3 + b * v2 + c * v;
 }
 #define FNC_GNOISE2 
-// https://www.shadertoy.com/view/XdXGW8
 float gnoise1(in vec2 st) {
     vec2 i = floor(st);
     vec2 f = fract(st);
@@ -145,43 +139,21 @@ float gnoise1WithShift(inout vec2);
 #define FBM_AMPLITUDE_SCALAR 0.4
 #define RANDOM_HIGHER_RANGE 
 #define RANDOM_SINLESS 
-/*
-contributors: [Stefan Gustavson, Ian McEwan]
-description: modulus of 289
-use: <float|vec2|vec3|vec4> mod289(<float|vec2|vec3|vec4> x)
-*/
 #define FNC_MOD289 
 float mod289(const in float x) { return x - floor(x * (1. / 289.)) * 289.; }
 vec2 mod289(const in vec2 x) { return x - floor(x * (1. / 289.)) * 289.; }
 vec3 mod289(const in vec3 x) { return x - floor(x * (1. / 289.)) * 289.; }
 vec4 mod289(const in vec4 x) { return x - floor(x * (1. / 289.)) * 289.; }
-/*
-contributors: [Stefan Gustavson, Ian McEwan]
-description: permute
-use: <float|vec2|vec3|vec4> permute(<float|vec2|vec3|vec4> x)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-*/
 #define FNC_PERMUTE 
 float permute(const in float v) { return mod289(((v * 34.0) + 1.0) * v); }
 vec2 permute(const in vec2 v) { return mod289(((v * 34.0) + 1.0) * v); }
 vec3 permute(const in vec3 v) { return mod289(((v * 34.0) + 1.0) * v); }
 vec4 permute(const in vec4 v) { return mod289(((v * 34.0) + 1.0) * v); }
-/*
-contributors: [Stefan Gustavson, Ian McEwan]
-description: Fast, accurate inverse square root. 
-use: <float|vec2|vec3|vec4> taylorInvSqrt(<float|vec2|vec3|vec4> x)
-*/
 #define FNC_TAYLORINVSQRT 
 float taylorInvSqrt(in float r) { return 1.79284291400159 - 0.85373472095314 * r; }
 vec2 taylorInvSqrt(in vec2 r) { return 1.79284291400159 - 0.85373472095314 * r; }
 vec3 taylorInvSqrt(in vec3 r) { return 1.79284291400159 - 0.85373472095314 * r; }
 vec4 taylorInvSqrt(in vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-/*
-contributors: [Stefan Gustavson, Ian McEwan]
-description: grad4, used for snoise(vec4 v)
-use: grad4(<float> j, <vec4> ip)
-*/
 #define FNC_GRAD4 
 vec4 grad4(float j, vec4 ip) {
     const vec4 ones = vec4(1.0, 1.0, 1.0, -1.0);
@@ -192,54 +164,29 @@ vec4 grad4(float j, vec4 ip) {
     p.xyz = p.xyz + (s.xyz*2.0 - 1.0) * s.www;
     return p;
 }
-
-/*
-contributors: [Stefan Gustavson, Ian McEwan]
-description: Simplex Noise https://github.com/stegu/webgl-noise
-use: snoise(<vec2|vec3|vec4> pos)
-license: |
-    Copyright 2021-2023 by Stefan Gustavson and Ian McEwan.
-    Published under the terms of the MIT license:
-    https://opensource.org/license/mit/
-examples:
-    - /shaders/generative_snoise.frag
-*/
 #define FNC_SNOISE 
 float snoise(in vec2 v) {
-    const vec4 C = vec4(0.211324865405187, // (3.0-sqrt(3.0))/6.0
-                        0.366025403784439, // 0.5*(sqrt(3.0)-1.0)
-                        -0.577350269189626, // -1.0 + 2.0 * C.x
-                        0.024390243902439); // 1.0 / 41.0
-    // First corner
+    const vec4 C = vec4(0.211324865405187,
+                        0.366025403784439,
+                        -0.577350269189626,
+                        0.024390243902439);
     vec2 i = floor(v + dot(v, C.yy) );
     vec2 x0 = v - i + dot(i, C.xx);
-    // Other corners
     vec2 i1;
-    //i1.x = step( x0.y, x0.x ); // x0.x > x0.y ? 1.0 : 0.0
-    //i1.y = 1.0 - i1.x;
     i1 = (x0.x > x0.y) ? vec2(1.0, 0.0) : vec2(0.0, 1.0);
-    // x0 = x0 - 0.0 + 0.0 * C.xx ;
-    // x1 = x0 - i1 + 1.0 * C.xx ;
-    // x2 = x0 - 1.0 + 2.0 * C.xx ;
     vec4 x12 = x0.xyxy + C.xxzz;
     x12.xy -= i1;
-    // Permutations
-    i = mod289(i); // Avoid truncation effects in permutation
+    i = mod289(i);
     vec3 p = permute( permute( i.y + vec3(0.0, i1.y, 1.0 ))
     + i.x + vec3(0.0, i1.x, 1.0 ));
     vec3 m = max(0.5 - vec3(dot(x0,x0), dot(x12.xy,x12.xy), dot(x12.zw,x12.zw)), 0.0);
     m = m*m ;
     m = m*m ;
-    // Gradients: 41 points uniformly over a line, mapped onto a diamond.
-    // The ring size 17*17 = 289 is close to a multiple of 41 (41*7 = 287)
     vec3 x = 2.0 * fract(p * C.www) - 1.0;
     vec3 h = abs(x) - 0.5;
     vec3 ox = floor(x + 0.5);
     vec3 a0 = x - ox;
-    // Normalise gradients implicitly by scaling m
-    // Approximation of: m *= inversesqrt( a0*a0 + h*h );
     m *= 1.79284291400159 - 0.85373472095314 * ( a0*a0 + h*h );
-    // Compute final noise value at P
     vec3 g;
     g.x = a0.x * x0.x + h.x * x0.y;
     g.yz = a0.yz * x12.xz + h.yz * x12.yw;
@@ -248,41 +195,30 @@ float snoise(in vec2 v) {
 float snoise(in vec3 v) {
     const vec2 C = vec2(1.0/6.0, 1.0/3.0) ;
     const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-    // First corner
     vec3 i = floor(v + dot(v, C.yyy) );
     vec3 x0 = v - i + dot(i, C.xxx) ;
-    // Other corners
     vec3 g = step(x0.yzx, x0.xyz);
     vec3 l = 1.0 - g;
     vec3 i1 = min( g.xyz, l.zxy );
     vec3 i2 = max( g.xyz, l.zxy );
-    //   x0 = x0 - 0.0 + 0.0 * C.xxx;
-    //   x1 = x0 - i1  + 1.0 * C.xxx;
-    //   x2 = x0 - i2  + 2.0 * C.xxx;
-    //   x3 = x0 - 1.0 + 3.0 * C.xxx;
     vec3 x1 = x0 - i1 + C.xxx;
-    vec3 x2 = x0 - i2 + C.yyy; // 2.0*C.x = 1/3 = C.y
-    vec3 x3 = x0 - D.yyy; // -1.0+3.0*C.x = -0.5 = -D.y
-    // Permutations
+    vec3 x2 = x0 - i2 + C.yyy;
+    vec3 x3 = x0 - D.yyy;
     i = mod289(i);
     vec4 p = permute( permute( permute(
                 i.z + vec4(0.0, i1.z, i2.z, 1.0 ))
             + i.y + vec4(0.0, i1.y, i2.y, 1.0 ))
             + i.x + vec4(0.0, i1.x, i2.x, 1.0 ));
-    // Gradients: 7x7 points over a square, mapped onto an octahedron.
-    // The ring size 17*17 = 289 is close to a multiple of 49 (49*6 = 294)
-    float n_ = 0.142857142857; // 1.0/7.0
+    float n_ = 0.142857142857;
     vec3 ns = n_ * D.wyz - D.xzx;
-    vec4 j = p - 49.0 * floor(p * ns.z * ns.z); //  mod(p,7*7)
+    vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
     vec4 x_ = floor(j * ns.z);
-    vec4 y_ = floor(j - 7.0 * x_ ); // mod(j,N)
+    vec4 y_ = floor(j - 7.0 * x_ );
     vec4 x = x_ *ns.x + ns.yyyy;
     vec4 y = y_ *ns.x + ns.yyyy;
     vec4 h = 1.0 - abs(x) - abs(y);
     vec4 b0 = vec4( x.xy, y.xy );
     vec4 b1 = vec4( x.zw, y.zw );
-    //vec4 s0 = vec4(lessThan(b0,0.0))*2.0 - 1.0;
-    //vec4 s1 = vec4(lessThan(b1,0.0))*2.0 - 1.0;
     vec4 s0 = floor(b0)*2.0 + 1.0;
     vec4 s1 = floor(b1)*2.0 + 1.0;
     vec4 sh = -step(h, vec4(0.0));
@@ -292,53 +228,39 @@ float snoise(in vec3 v) {
     vec3 p1 = vec3(a0.zw,h.y);
     vec3 p2 = vec3(a1.xy,h.z);
     vec3 p3 = vec3(a1.zw,h.w);
-    //Normalise gradients
     vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
     p0 *= norm.x;
     p1 *= norm.y;
     p2 *= norm.z;
     p3 *= norm.w;
-    // Mix final noise value
     vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
     m = m * m;
     return 42.0 * dot( m*m, vec4( dot(p0,x0), dot(p1,x1),
                                 dot(p2,x2), dot(p3,x3) ) );
 }
 float snoise(in vec4 v) {
-    const vec4 C = vec4( 0.138196601125011, // (5 - sqrt(5))/20  G4
-                        0.276393202250021, // 2 * G4
-                        0.414589803375032, // 3 * G4
-                        -0.447213595499958); // -1 + 4 * G4
-    // First corner
-    vec4 i = floor(v + dot(v, vec4(.309016994374947451)) ); // (sqrt(5) - 1)/4
+    const vec4 C = vec4( 0.138196601125011,
+                        0.276393202250021,
+                        0.414589803375032,
+                        -0.447213595499958);
+    vec4 i = floor(v + dot(v, vec4(.309016994374947451)) );
     vec4 x0 = v - i + dot(i, C.xxxx);
-    // Other corners
-    // Rank sorting originally contributed by Bill Licea-Kane, AMD (formerly ATI)
     vec4 i0;
     vec3 isX = step( x0.yzw, x0.xxx );
     vec3 isYZ = step( x0.zww, x0.yyz );
-    //  i0.x = dot( isX, vec3( 1.0 ) );
     i0.x = isX.x + isX.y + isX.z;
     i0.yzw = 1.0 - isX;
-    //  i0.y += dot( isYZ.xy, vec2( 1.0 ) );
     i0.y += isYZ.x + isYZ.y;
     i0.zw += 1.0 - isYZ.xy;
     i0.z += isYZ.z;
     i0.w += 1.0 - isYZ.z;
-    // i0 now contains the unique values 0,1,2,3 in each channel
     vec4 i3 = clamp( i0, 0.0, 1.0 );
     vec4 i2 = clamp( i0-1.0, 0.0, 1.0 );
     vec4 i1 = clamp( i0-2.0, 0.0, 1.0 );
-    //  x0 = x0 - 0.0 + 0.0 * C.xxxx
-    //  x1 = x0 - i1  + 1.0 * C.xxxx
-    //  x2 = x0 - i2  + 2.0 * C.xxxx
-    //  x3 = x0 - i3  + 3.0 * C.xxxx
-    //  x4 = x0 - 1.0 + 4.0 * C.xxxx
     vec4 x1 = x0 - i1 + C.xxxx;
     vec4 x2 = x0 - i2 + C.yyyy;
     vec4 x3 = x0 - i3 + C.zzzz;
     vec4 x4 = x0 + C.wwww;
-    // Permutations
     i = mod289(i);
     float j0 = permute( permute( permute( permute(i.w) + i.z) + i.y) + i.x);
     vec4 j1 = permute( permute( permute( permute (
@@ -346,22 +268,18 @@ float snoise(in vec4 v) {
             + i.z + vec4(i1.z, i2.z, i3.z, 1.0 ))
             + i.y + vec4(i1.y, i2.y, i3.y, 1.0 ))
             + i.x + vec4(i1.x, i2.x, i3.x, 1.0 ));
-    // Gradients: 7x7x6 points over a cube, mapped onto a 4-cross polytope
-    // 7*7*6 = 294, which is close to the ring size 17*17 = 289.
     vec4 ip = vec4(1.0/294.0, 1.0/49.0, 1.0/7.0, 0.0) ;
     vec4 p0 = grad4(j0, ip);
     vec4 p1 = grad4(j1.x, ip);
     vec4 p2 = grad4(j1.y, ip);
     vec4 p3 = grad4(j1.z, ip);
     vec4 p4 = grad4(j1.w, ip);
-    // Normalise gradients
     vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2, p2), dot(p3,p3)));
     p0 *= norm.x;
     p1 *= norm.y;
     p2 *= norm.z;
     p3 *= norm.w;
     p4 *= taylorInvSqrt(dot(p4,p4));
-    // Mix contributions from the five corners
     vec3 m0 = max(0.6 - vec3(dot(x0,x0), dot(x1,x1), dot(x2,x2)), 0.0);
     vec2 m1 = max(0.6 - vec2(dot(x3,x3), dot(x4,x4) ), 0.0);
     m0 = m0 * m0;
@@ -386,19 +304,6 @@ vec3 snoise3( vec4 x ){
     float s2 = snoise(vec4( x.z + 74.2 , x.x - 124.5 , x.y + 99.4, x.w ));
     return vec3( s , s1 , s2 );
 }
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 #define RANDOM_SCALE vec4(.1031, .1030, .0973, .1099)
 #define FNC_RANDOM 
 float random(in float x) {
@@ -472,14 +377,6 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Signed Random
-use: srandomX(<vec2|vec3> x)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_SRANDOM 
 float srandom(in float x) {
   return -1. + 2. * fract(sin(x) * 43758.5453);
@@ -514,35 +411,19 @@ vec3 srandom3(in vec3 p, const in float tileLength) {
     return srandom3(p);
 }
 
-/*
-contributors: Inigo Quiles
-description: quintic polynomial https://iquilezles.org/articles/smoothsteps/
-use: <float|vec2|vec3|vec4> quintic(<float|vec2|vec3|vec4> value);
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-*/
 #define FNC_QUINTIC 
 float quintic(const in float v) { return v*v*v*(v*(v*6.0-15.0)+10.0); }
 vec2 quintic(const in vec2 v) { return v*v*v*(v*(v*6.0-15.0)+10.0); }
 vec3 quintic(const in vec3 v) { return v*v*v*(v*(v*6.0-15.0)+10.0); }
 vec4 quintic(const in vec4 v) { return v*v*v*(v*(v*6.0-15.0)+10.0); }
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Gradient Noise
-use: gnoise(<float> x)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define GNOISE_NOISE_FNC(UV) random(UV)
 #define GNOISE_NOISE2_FNC(UV) GNOISE_NOISE_FNC(UV)
 #define GNOISE_NOISE3_FNC(UV) GNOISE_NOISE_FNC(UV)
 #define GNOISE_NOISE_TILABLE_FNC(UV,TILE) srandom3(UV, TILE)
 #define FNC_GNOISE 
 float gnoise(float x) {
-    float i = floor(x); // integer
-    float f = fract(x); // fraction
+    float i = floor(x);
+    float f = fract(x);
     return mix(GNOISE_NOISE_FNC(i), GNOISE_NOISE_FNC(i + 1.0), smoothstep(0.,1.,f));
 }
 float gnoise(vec2 st) {
@@ -588,23 +469,6 @@ vec3 gnoise3(vec3 x) {
                 gnoise(x+vec3(0.11, 47.43, 19.17)),
                 gnoise(x) );
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Fractal Brownian Motion
-use: fbm(<vec2> pos)
-options:
-    FBM_OCTAVES: numbers of octaves. Default is 4.
-    FBM_NOISE_FNC(UV): noise function to use Default 'snoise(UV)' (simplex noise)
-    FBM_VALUE_INITIAL: initial value. Default is 0.
-    FBM_SCALE_SCALAR: scalar. Default is 2.
-    FBM_AMPLITUDE_INITIAL: initial amplitude value. Default is 0.5
-    FBM_AMPLITUDE_SCALAR: amplitude scalar. Default is 0.5
-examples:
-    - /shaders/generative_fbm.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FBM_NOISE_FNC(UV) snoise(UV)
 #define FBM_NOISE3_FNC(UV) FBM_NOISE_FNC(UV)
 #define FBM_NOISE_TILABLE_FNC(UV,TILE) gnoise(UV, TILE)
@@ -613,10 +477,8 @@ license:
 #define FBM_VALUE_INITIAL 0.0
 #define FNC_FBM 
 FBM_NOISE_TYPE fbm(in vec2 st) {
-    // Initial values
     FBM_NOISE_TYPE value = FBM_NOISE_TYPE(FBM_VALUE_INITIAL);
     float amplitude = FBM_AMPLITUDE_INITIAL;
-    // Loop of octaves
     for (int i = 0; i < FBM_OCTAVES; i++) {
         value += amplitude * FBM_NOISE2_FNC(st);
         st *= FBM_SCALE_SCALAR;
@@ -625,10 +487,8 @@ FBM_NOISE_TYPE fbm(in vec2 st) {
     return value;
 }
 FBM_NOISE_TYPE fbm(in vec3 pos) {
-    // Initial values
     FBM_NOISE_TYPE value = FBM_NOISE_TYPE(FBM_VALUE_INITIAL);
     float amplitude = FBM_AMPLITUDE_INITIAL;
-    // Loop of octaves
     for (int i = 0; i < FBM_OCTAVES; i++) {
         value += amplitude * FBM_NOISE3_FNC(pos);
         pos *= FBM_SCALE_SCALAR;
@@ -651,26 +511,6 @@ FBM_NOISE_TYPE fbm(vec3 p, float tileLength) {
     }
     return total / normalization;
 }
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -687,54 +527,21 @@ license:
 #define GOLDEN_ANGLE 2.39996323
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 2x2 rotation matrix
-use: <mat2> rotate2d(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE2D 
 mat2 rotate2d(const in float r){
     float c = cos(r);
     float s = sin(r);
     return mat2(c, s, -s, c);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Fix the aspect ratio of a space keeping things squared for you.'
-use: <vec2> aspect(<vec2> st, <vec2> st_size)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ASPECT 
 vec2 aspect(vec2 st, vec2 s) {
     st.x = st.x * (s.x / s.y);
     return st;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_CENTER 
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-
-// The Shadertoy shader includes rotate and shift operations in the FBM noise
-// generator. LYGIA doesn’t support this directly, but we can use a noise
-// function with an inout argument as a workaround.
 float gnoise1WithShift(inout vec2 st)
 {
     float noise = gnoise1(st);
@@ -773,7 +580,6 @@ void main()
         color,
         vec3(
             pattern(r, time, q, r),
-            // This isn’t the same as the color.r offset: q and r are inout arguments of pattern().
             dot(q, r) * redness,
             -0.1
         ),

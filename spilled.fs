@@ -127,26 +127,10 @@
         }
     ]
 }*/
-// The default light parameters are:
-//   lightRadius = length(vec3(1, 1, 2)) = sqrt(1 + 1 + 2 * 2) = sqrt(6) ≈ 2.4494897428
-//   lightPhi = acos(2 / lightRadius) ≈ 35.2643896828°
-//   lightTheta = atan(1 / 1) = pi / 4 = 45°
-// #define ISF_EDITOR_WEBSITE
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define RANDOM_HIGHER_RANGE 
 #define RANDOM_SINLESS 
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 #define RANDOM_SCALE vec4(.1031, .1030, .0973, .1099)
 #define FNC_RANDOM 
 float random(in float x) {
@@ -220,13 +204,6 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -243,42 +220,27 @@ license:
 #define GOLDEN_ANGLE 2.39996323
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 2x2 rotation matrix
-use: <mat2> rotate2d(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE2D 
 mat2 rotate2d(const in float r){
     float c = cos(r);
     float s = sin(r);
     return mat2(c, s, -s, c);
 }
-/*
-contributors: [Ivan Dianov, Shadi El Hajj]
-description: polar to cartesian conversion.
-use: polar2cart(<vec2> polar)
-*/
 #define FNC_POLAR2CART 
 vec2 polar2cart(in vec2 polar) {
     return vec2(cos(polar.x), sin(polar.x)) * polar.y;
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 polar2cart( in float r, in float phi, in float theta) {
     float x = r * cos(theta) * sin(phi);
     float y = r * sin(theta) * sin(phi);
     float z = r * cos(phi);
     return vec3(x, y, z);
 }
-// #define SUPPORT_EVEN_ROTNUM
 void main()
 {
     vec2 pos = gl_FragCoord.xy;
     vec2 uv = pos / RENDERSIZE;
-    if (PASSINDEX == 0) // Shadertoy Buffer A
+    if (PASSINDEX == 0)
     {
         int RotNum = 2 * int(agitation) + 1;
         float ang = TWO_PI / float(RotNum);
@@ -295,7 +257,6 @@ void main()
             for (int i = 0; i < RotNum; i++) {
                 vec2 pos_plus_p = pos + p;
                 vec2 rotated_b =
-                                       // this is faster but works only for odd RotNum
                                        b;
                 float rotated_b_magnitude_squared = dot(rotated_b, rotated_b);
                 float rot = 0.;
@@ -313,7 +274,6 @@ void main()
             b *= 2.;
         }
         gl_FragColor = IMG_NORM_PIXEL(mainPass, fract((pos + fluidSpeed * vec2(-1, 1) * v) / RENDERSIZE));
-        // add a little "motor"
         vec2 scr = 2. * (uv - motorLocation);
         gl_FragColor.xy += motorSize * scr / (10. * dot(scr, scr) + motorAttenuation);
         gl_FragColor = mix(gl_FragColor, IMG_PIXEL(inputImage, pos), inputImageAmount);
@@ -321,7 +281,7 @@ void main()
             gl_FragColor = IMG_PIXEL(inputImage, pos);
         }
     }
-    else // Shadertoy Image
+    else
     {
         vec2 d = vec2(1. / RENDERSIZE.y, 0);
         vec3 n = vec3(

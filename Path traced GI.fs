@@ -211,31 +211,8 @@
         }
     ]
 }*/
-// The default SDF parameters are:
-//    sdfRadius = 0.25 + cos(15.) * 0.25
-//    sdfScale = 2.25 + sin(15. * 0.5) * 0.25
-// The default light parameters are:
-//   lightDistance = length(vec3(0, 0, -1))
-//                 = 1
-//   lightPhi = acos(-1 / lightDistance) = 180°
-//   lightTheta = atan(0 / 0) … arbitrarily choose 0°
-// #define ISF_EDITOR_WEBSITE
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Narkowicz 2015
-description: ACES Filmic Tone Mapping Curve. https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/
-use: <vec3|vec4> tonemapACES(<vec3|vec4> x)
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 vec3 tonemapACES(vec3 v) {
     const float a = 2.51;
     const float b = 0.03;
@@ -247,19 +224,6 @@ vec3 tonemapACES(vec3 v) {
 vec4 tonemapACES(in vec4 v) {
     return vec4(tonemapACES(v.rgb), v.a);
 }
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 float random(in float x) {
     return fract(sin(x) * 43758.5453);
 }
@@ -323,18 +287,6 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-// Henyey-Greenstein phase function factor [-1, 1]
-// represents the average cosine of the scattered directions
-// 0 is isotropic scattering
-// > 1 is forward scattering, < 1 is backwards
 float henyeyGreenstein(const in float mu) {
     return max(0.0, (1.0 - 0.76*0.76) / ((4. + 3.1415926535897932384626433832795) * pow(1.0 + 0.76*0.76 - 2.0 * 0.76 * mu, 1.5)));
 }
@@ -345,14 +297,6 @@ float henyeyGreenstein(float mu, float g) {
 float henyeyGreenstein(float mu, float g, float dual_lobe_weight) {
     return mix(henyeyGreenstein( mu, -g), henyeyGreenstein(mu, g), dual_lobe_weight);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float gamma2linear(const in float v) {
     return pow(v, 2.2);
 }
@@ -362,145 +306,28 @@ vec3 gamma2linear(const in vec3 v) {
 vec4 gamma2linear(const in vec4 v) {
     return vec4(gamma2linear(v.rgb), v.a);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 vec4 materialAlbedo() {
     vec4 albedo = vec4(0.5, 0.5, 0.5, 1.0);
     return albedo;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 vec3 materialSpecular() {
     vec3 spec = vec3(0.04);
     return spec;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material emissive property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialEmissive()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 vec3 materialEmissive() {
     vec3 emission = vec3(0.0);
     return emission;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialOcclusion()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float materialOcclusion() {
     float occlusion = 1.0;
     return occlusion;
 }
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialNormal()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 vec3 materialNormal() {
     vec3 normal = vec3(0.0, 0.0, 1.0);
     return normal;
 }
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert diffuse/specular/glossiness workflow to PBR metallic factor
-use: <float> toMetallic(<vec3> diffuse, <vec3> specular, <float> maxSpecular)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float toMetallic(const in vec3 diffuse, const in vec3 specular, const in float maxSpecular) {
     float perceivedDiffuse = sqrt(0.299 * diffuse.r * diffuse.r + 0.587 * diffuse.g * diffuse.g + 0.114 * diffuse.b * diffuse.b);
     float perceivedSpecular = sqrt(0.299 * specular.r * specular.r + 0.587 * specular.g * specular.g + 0.114 * specular.b * specular.b);
@@ -517,69 +344,6 @@ float toMetallic(const in vec3 diffuse, const in vec3 specular) {
     float maxSpecula = max(max(specular.r, specular.g), specular.b);
     return toMetallic(diffuse, specular, maxSpecula);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material metallic property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float materialMetallic() {
     float metallic = 0.0;
     vec3 diffuse = materialAlbedo().rgb;
@@ -587,603 +351,58 @@ float materialMetallic() {
     metallic = toMetallic(diffuse, specular);
     return metallic;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material roughness property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialRoughness()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float materialRoughness() {
     float roughness = 0.05;
     return roughness;
 }
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convertes from PBR roughness/metallic to a shininess factor (typaclly use on diffuse/specular/ambient workflow)
-use: float toShininess(<float> roughness, <float> metallic)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float toShininess(const in float roughness, const in float metallic) {
     float s = .95 - roughness * 0.5;
     s *= s;
     s *= s;
     return s * (80.0 + 160.0 * (1.0-metallic));
 }
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material shininess property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialShininess()
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float materialShininess() {
     float shininess = 15.0;
     return shininess;
 }
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Generic Material Structure
-options:
-    - SCENE_BACK_SURFACE
-    - SHADING_MODEL_CLEAR_COAT
-    - MATERIAL_HAS_CLEAR_COAT_NORMAL
-    - SHADING_MODEL_IRIDESCENCE
-    - SHADING_MODEL_SUBSURFACE
-    - SHADING_MODEL_CLOTH
-    - SHADING_MODEL_SPECULAR_GLOSSINESS
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 struct Material {
     vec4 albedo;
     vec3 emissive;
-    vec3 position; // world position of the surface
-    vec3 normal; // world normal of the surface
+    vec3 position;
+    vec3 normal;
     float sdf;
     bool valid;
-    vec3 ior; // Index of Refraction
+    vec3 ior;
     float roughness;
     float metallic;
     float reflectance;
-    float ambientOcclusion; // default 1.0
+    float ambientOcclusion;
     float clearCoat;
     float clearCoatRoughness;
 };
-/*
-contributors: Shadi El Hajj
-description: Medium Structure
-license: MIT License (MIT) Copyright (c) 2024 Shadi EL Hajj
-*/
 struct Medium {
     vec3 scattering;
     vec3 absorption;
     float sdf;
 };
-
-/*
-contributors:  Inigo Quiles
-description: Map of SDF functions to be declare
-use: <vec4> raymarchMap( in <vec3> pos ) 
-examples:
-    - /shaders/lighting_raymarching.frag
-*/
 Material raymarchMap( in vec3 pos );
 Medium raymarchVolumeMap( in vec3 pos );
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material emissive property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialEmissive()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialOcclusion()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialNormal()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert diffuse/specular/glossiness workflow to PBR metallic factor
-use: <float> toMetallic(<vec3> diffuse, <vec3> specular, <float> maxSpecular)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material metallic property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material roughness property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialRoughness()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material shininess property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialShininess()
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material emissive property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialEmissive()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialOcclusion()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialNormal()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert diffuse/specular/glossiness workflow to PBR metallic factor
-use: <float> toMetallic(<vec3> diffuse, <vec3> specular, <float> maxSpecular)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material metallic property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material roughness property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialRoughness()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material shininess property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialShininess()
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Generic Material Structure
-options:
-    - SCENE_BACK_SURFACE
-    - SHADING_MODEL_CLEAR_COAT
-    - MATERIAL_HAS_CLEAR_COAT_NORMAL
-    - SHADING_MODEL_IRIDESCENCE
-    - SHADING_MODEL_SUBSURFACE
-    - SHADING_MODEL_CLOTH
-    - SHADING_MODEL_SPECULAR_GLOSSINESS
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Refractive index of different materials based on https://en.wikipedia.org/wiki/Refractive_index
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: |
-    Material Constructor. Designed to integrate with GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use:
-    - void materialNew(out <material> _mat)
-    - <material> materialNew()
-options:
-    - SURFACE_POSITION
-    - SCENE_BACK_SURFACE
-    - SHADING_MODEL_CLEAR_COAT
-    - MATERIAL_HAS_CLEAR_COAT_NORMAL
-    - SHADING_MODEL_IRIDESCENCE
-    - SHADING_MODEL_SUBSURFACE
-    - SHADING_MODEL_CLOTH
-    - SHADING_MODEL_SPECULAR_GLOSSINESS
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 void materialNew(out Material _mat) {
-    // Surface data
     _mat.position = (vec3(0.0, 0.0, 0.0)).xyz;
     _mat.normal = materialNormal();
     _mat.sdf = 80.0;
     _mat.valid = true;
-    // PBR Properties
     _mat.albedo = materialAlbedo();
     _mat.emissive = materialEmissive();
     _mat.roughness = materialRoughness();
     _mat.metallic = materialMetallic();
     _mat.reflectance = 0.5;
-    _mat.ior = vec3(vec3(1.524, 1.517, 1.515)); // Index of Refraction
+    _mat.ior = vec3(vec3(1.524, 1.517, 1.515));
     _mat.ambientOcclusion = materialOcclusion();
     _mat.clearCoat = 0.0;
     _mat.clearCoatRoughness = 0.01;
@@ -1207,33 +426,6 @@ Material materialNew(vec3 albedo, float roughness, float metallic, float sdf) {
     mat.sdf = sdf;
     return mat;
 }
-
-/*
-contributors:  Inigo Quiles
-description: Cast a ray
-use: <float> castRay( in <vec3> pos, in <vec3> nor ) 
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Holger Dammertz
-description: Return a Hammersley point
-use: hammersley(uint index)
-license: CC BY 3.0 Copyright (c) 2012 Holger Dammertz
-*/
 vec2 hammersley(uint index, int numSamples) {
     const float tof = 0.5 / float(0x80000000U);
     uint bits = index;
@@ -1251,25 +443,9 @@ vec3 hemisphereCosSample(vec2 u) {
     float sinTheta = sqrt(1.0 - cosTheta2);
     return vec3(cos(phi) * sinTheta, sin(phi) * sinTheta, cosTheta);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Squared length
-use: <vec4|vec3|vec2> lengthSq(<vec4|vec3|vec2> v)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float lengthSq(in vec2 v) { return dot(v, v); }
 float lengthSq(in vec3 v) { return dot(v, v); }
 float lengthSq(in vec4 v) { return dot(v, v); }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dX(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 mat3 rotate3dX(const in float r){
     float c = cos(r);
     float s = sin(r);
@@ -1277,14 +453,6 @@ mat3 rotate3dX(const in float r){
                 vec3(0.0,c,s),
                 vec3(0.0,-s,c));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dY(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 mat3 rotate3dY(const in float r){
     float c = cos(r);
     float s = sin(r);
@@ -1292,14 +460,6 @@ mat3 rotate3dY(const in float r){
                 vec3(0.,1.,0.),
                 vec3(s,0.,c));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dZ(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 mat3 rotate3dZ(const in float r){
     float c = cos(r);
     float s = sin(r);
@@ -1307,74 +467,28 @@ mat3 rotate3dZ(const in float r){
                 vec3(-s,c,0.),
                 vec3(0.,0.,1.));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: Sum elements of a vector
-use: <float> sum(<vec2|vec3|vec4> value)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float sum( float v ) { return v; }
 float sum( vec2 v ) { return v.x+v.y; }
 float sum( vec3 v ) { return v.x+v.y+v.z; }
 float sum( vec4 v ) { return v.x+v.y+v.z+v.w; }
-/*
-contributors:  Inigo Quiles
-description: generate the SDF of a sphere
-use: <float> sphereSDF( in <vec3> pos[], in <float> size] ) 
-*/
 float sphereSDF(vec3 p) { return length(p); }
 float sphereSDF(vec3 p, float s) { return sphereSDF(p) - s; }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Fix the aspect ratio of a space keeping things squared for you.'
-use: <vec2> aspect(<vec2> st, <vec2> st_size)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 vec2 aspect(vec2 st, vec2 s) {
     st.x = st.x * (s.x / s.y);
     return st;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-/*
-contributors: [Ivan Dianov, Shadi El Hajj]
-description: polar to cartesian conversion.
-use: polar2cart(<vec2> polar)
-*/
 vec2 polar2cart(in vec2 polar) {
     return vec2(cos(polar.x), sin(polar.x)) * polar.y;
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 polar2cart( in float r, in float phi, in float theta) {
     float x = r * cos(theta) * sin(phi);
     float y = r * sin(theta) * sin(phi);
     float z = r * cos(phi);
     return vec3(x, y, z);
 }
-/*
-contributors:  Shadi El Hajj
-description: Tangent-Bitangent-Normal Matrix
-use: mat3 tbn(vec3 t, vec3 b, vec3 n)
-license: MIT License (MIT) Copyright (c) 2024 Shadi El Hajj
-*/
 mat3 tbn(vec3 t, vec3 b, vec3 n) {
     return mat3(t, b, n);
 }
@@ -1383,269 +497,12 @@ mat3 tbn(vec3 n, vec3 up) {
     vec3 b = cross(n, t);
     return tbn(t, b, n);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Moves the center from 0.0 to 0.5'
-use: <float|vec2|vec3> uncenter(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 float uncenter(float v) { return v * 0.5 + 0.5; }
 vec2 uncenter(vec2 v) { return v * 0.5 + 0.5; }
 vec3 uncenter(vec3 v) { return v * 0.5 + 0.5; }
 
-// #define STRICT_NORMAL
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material emissive property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialEmissive()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialOcclusion()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material normal property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialNormal()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert diffuse/specular/glossiness workflow to PBR metallic factor
-use: <float> toMetallic(<vec3> diffuse, <vec3> specular, <float> maxSpecular)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: Convert from gamma to linear color space.
-use: gamma2linear(<float|vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material BaseColor from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialAlbedo()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material specular property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-    - MATERIAL_SPECULARMAP
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material metallic property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialMetallic()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: It defines the default sampler type and function for the shader based on the version of GLSL.
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material roughness property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialRoughness()
-options:
-    - SAMPLER_FNC(TEX, UV): optional depending the target version of GLSL (texture2D(...) or texture(...))
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Get material shininess property from GlslViewer's defines https://github.com/patriciogonzalezvivo/glslViewer/wiki/GlslViewer-DEFINES#material-defines
-use: vec4 materialShininess()
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-
-/*
-contributors: Patricio Gonzalez Vivo
-description: Generic Material Structure
-options:
-    - SCENE_BACK_SURFACE
-    - SHADING_MODEL_CLEAR_COAT
-    - MATERIAL_HAS_CLEAR_COAT_NORMAL
-    - SHADING_MODEL_IRIDESCENCE
-    - SHADING_MODEL_SUBSURFACE
-    - SHADING_MODEL_CLOTH
-    - SHADING_MODEL_SPECULAR_GLOSSINESS
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-/*
-contributors:  Inigo Quiles
-description: Map of SDF functions to be declare
-use: <vec4> raymarchMap( in <vec3> pos ) 
-examples:
-    - /shaders/lighting_raymarching.frag
-*/
-
-/*
-contributors:  Inigo Quiles
-description: Calculate normals http://iquilezles.org/www/articles/normalsSDF/normalsSDF.htm
-use: <float> raymarchNormal( in <vec3> pos ) 
-examples:
-    - /shaders/lighting_raymarching.frag
-*/
 vec3 raymarchNormal(vec3 pos, vec2 pixel) {
    vec2 offset = vec2(1.0, -1.0) * pixel;
    return normalize( offset.xyy * raymarchMap( pos + offset.xyy ).sdf +
@@ -1663,28 +520,13 @@ vec3 raymarchNormal(vec3 pos, float e) {
 vec3 raymarchNormal( in vec3 pos ) {
    return raymarchNormal(pos, 0.015);
 }
-// #define STRICT_RANDOM
-// #define ISF_EDITOR_WEBSITE
-// Linear congruential generator for random numbers
-// (https://en.wikipedia.org/wiki/Linear_congruential_generator).
 int seed = 1;
-// This is the multiplier a and increment c from Microsoft’s Visual C
-// implementation; see
-// https://en.wikipedia.org/wiki/Linear_congruential_generator#Parameters_in_common_use
-// in the “Microsoft Visual/Quick C/C++” row. The multiplier may not be a good
-// choice. Table 4 (page 258) of “Tables of Linear Congruential Generators of
-// Different Sizes and Good Lattice Structure” (Pierre L’Ecuyer 1999,
-// https://www.ams.org/journals/mcom/1999-68-225/S0025-5718-99-00996-5/S0025-5718-99-00996-5.pdf)
-// may have better constants (the 2^31 modulus row gives 37769685, 26757677, or
-// 20501397), but that article has errata that does not seem to be easily
-// available, so just use the Microsoft value.
 const int a = 0x343fd;
 const int c = 0x269ec3;
 const int randBitMask = 0x7fff;
 int rand(void)
 {
     seed = seed * a + c;
-    // Return bits 16 to 30.
     return (seed >> 16) & randBitMask;
 }
 float frand(void)
@@ -1695,18 +537,11 @@ void srand(int s)
 {
     seed = s;
 }
-// This is a pseudo-random integer generator attributed to Hugo Elias. The
-// original source for this seems to be
-// http://freespace.virgin.net/hugo.elias/models/m_perlin.htm, but that website
-// is defunct. This appears to be a Python translation:
-// https://gist.github.com/dragon0/f70e2637e6d4e64a6ab210faf8a85a50
 int hash(int n)
 {
     n = (n << 13) ^ n;
     return n * (n * n * 15731 + 789221) + 1376312589;
 }
-// Increase for better global illumination
-// Increase to blur noise
 struct FocusedCamera {
     vec3 pos;
     vec3 rot;
@@ -1742,12 +577,6 @@ Material raymarchMap(in vec3 pos) {
     vec4 initialPosition = vec4(pos.xyz * rotationMatrix, 1);
     vec4 p = initialPosition;
     for (int i = 0; i < 7; i++) {
-        // This performs limited domain repetition of an SDF (that is, a finite
-        // number of repetitions, not infinite repetitions), but it’s missing a
-        // `round` call:
-        //    - https://iquilezles.org/articles/sdfrepetition/#:~:text=repeated_ONLY_SYMMETRIC_SDFS
-        //    - https://www.shadertoy.com/view/3syGzz
-        // It’s not clear what effect this has.
         p.xyz = p.xyz - spacing * clamp(p.xyz, -repetition, repetition);
         p.xyz = -p.xyz;
         p /= max(min(lengthSq(p.xyz), repetition), sdfRadius);
@@ -1789,7 +618,7 @@ float raymarchShadow(vec3 ro, vec3 rd) {
         if (t > maxt)
             break;
         res = min(res, asin(h / length(rd * t)));
-        t -= h * 2.5; // Go 2.5 times faster since we don’t need details.
+        t -= h * 2.5;
     }
     return res;
 }
@@ -1834,10 +663,6 @@ vec4 previousSample(vec4 data) {
     for (int y = -1; y <= 1; y++)
     for (int x = -1; x <= 1; x++) {
         vec2 fragCoord = previousFragCoord + previousPixelDistance * vec2(x, y);
-        // LYGIA’s `inside` function (lygia/math/inside.glsl) tests whether a
-        // point is completely inside a range. This is testing whether a point
-        // is *not* completely *outside* a range (so the point can be partially
-        // inside the range).
         if (!(fragCoord.x < 0. && fragCoord.x > RENDERSIZE.x &&
               fragCoord.y < 0. && fragCoord.y > RENDERSIZE.y)) {
             vec4 prevData = IMG_NORM_PIXEL(bufferA, fragCoord / RENDERSIZE);
@@ -1856,11 +681,11 @@ vec4 previousSample(vec4 data) {
 void main()
 {
     lightDirection = normalize(polar2cart(lightDistance, lightPhi * (3.1415926535897932384626433832795 / 180.0), lightTheta * (3.1415926535897932384626433832795 / 180.0)));
-    if (PASSINDEX == 0) // Shadertoy Buffer A
+    if (PASSINDEX == 0)
     {
         gl_FragColor = IMG_THIS_PIXEL(bufferB);
     }
-    else if (PASSINDEX == 1) // Shadertoy Buffer B
+    else if (PASSINDEX == 1)
     {
         vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
         FocusedCamera camera = cameraAtTime(TIME);
@@ -1876,7 +701,7 @@ void main()
             gl_FragColor = vec4(0);
         }
     }
-    else if (PASSINDEX == 2) // Shadertoy Buffer C
+    else if (PASSINDEX == 2)
     {
         seed = int(sum(gl_FragCoord.xy)) + FRAMEINDEX;
         vec4 data = IMG_THIS_PIXEL(bufferB);
@@ -1890,14 +715,13 @@ void main()
             gl_FragColor = previousSample(data);
             if (gl_FragColor.a <= 150.)
                 gl_FragColor.a += 1.;
-            // Clamp global illumination for low sample count.
             indirectLight = clamp(indirectLight, 0., gl_FragColor.a * 0.1);
             gl_FragColor.rgb = mix(gl_FragColor.rgb, indirectLight, 1. / gl_FragColor.a);
         } else {
             gl_FragColor = vec4(lightColor.rgb * lightGain * fogDensity.rgb, 1);
         }
     }
-    else if (PASSINDEX == 3) // Shadertoy Buffer D
+    else if (PASSINDEX == 3)
     {
         FocusedCamera camera = cameraAtTime(TIME);
         vec4 data = IMG_THIS_PIXEL(bufferB);
@@ -1928,7 +752,7 @@ void main()
         color.rgb = color.rgb * volumeAbsorption + volumeColor;
         gl_FragColor = color;
     }
-    else // Shadertoy Image
+    else
     {
         vec4 color = vec4(0);
         FocusedCamera camera = cameraAtTime(TIME);

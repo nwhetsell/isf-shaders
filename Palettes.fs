@@ -58,26 +58,11 @@
     ],
     "ISFVSN": "2"
 }*/
-/*
-contributor: nan
-description: |
-    Computes the luminance of the specified linear RGB color using the luminance coefficients from Rec. 709.
-    Note, ThreeJS seems to inject this in all their shaders. Which could lead to issues
-use: luminance(<vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_LUMINANCE 
 float luminance(in vec3 linear) { return dot(linear, vec3(0.21250175, 0.71537574, 0.07212251)); }
 float luminance(in vec4 linear) { return luminance( linear.rgb ); }
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -94,12 +79,6 @@ license:
 #define GOLDEN_ANGLE 2.39996323
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
-
-/*
-contributors: Inigo Quiles
-description:  Procedural generation of color palette algorithm explained here http://www.iquilezles.org/www/articles/palettes/palettes.htm
-use: <vec3|vec4> palette(<float> t, <vec3|vec4> a, <vec3|vec4> b, <vec3|vec4> c, <vec3|vec4> d)
-*/
 #define FNC_PALETTE 
 vec3 palette (in float t, in vec3 a, in vec3 b, in vec3 c, in vec3 d) { return a + b * cos(TAU * ( c * t + d )); }
 vec4 palette (in float t, in vec4 a, in vec4 b, in vec4 c, in vec4 d) { return a + b * cos(TAU * ( c * t + d )); }

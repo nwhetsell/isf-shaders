@@ -20,6 +20,8 @@
     ],
     "ISFVSN": "2"
 }*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 float gridStep(float p)
 {
     return smoothstep(1., 0., abs(p) / fwidth(p));
@@ -32,9 +34,9 @@ void main()
     gridSize = gridSize * (normalizedCoordinate - gridCoordinate) + 0.5;
     gl_FragColor = vec4(0);
     vec4 pixelColor;
-    pixelColor = IMG_NORM_PIXEL(inputImage, vec2(normalizedCoordinate.x, gridCoordinate.y)); // horizontal RGB profiles
+    pixelColor = IMG_NORM_PIXEL(inputImage, vec2(normalizedCoordinate.x, gridCoordinate.y));
     gl_FragColor = mix(gl_FragColor, vec4(1), gridStep(gridSize.y - length(pixelColor.rgb) / sqrt(3.)));
-    pixelColor = IMG_NORM_PIXEL(inputImage, vec2(gridCoordinate.x, normalizedCoordinate.y)); // vertical RGB profiles
+    pixelColor = IMG_NORM_PIXEL(inputImage, vec2(gridCoordinate.x, normalizedCoordinate.y));
     gl_FragColor = mix(gl_FragColor, vec4(1), gridStep(gridSize.x - length(pixelColor.rgb) / sqrt(3.)));
     gl_FragColor = sqrt(gl_FragColor);
 }

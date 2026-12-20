@@ -192,31 +192,10 @@
         }
     ]
 }*/
-// The default light parameters are:
-//   lightRadius = length(vec3(-1, -3, 1))
-//               = sqrt(-1 * -1 + -3 * -3 + 1 * 1)
-//               = sqrt(11) ≈ 3.3166247904
-//   lightPhi = acos(1 / lightRadius) ≈ 72.4515993862°
-//   lightTheta = atan(-3 / -1) ≈ 251.5650511771°
-// #define ISF_EDITOR_WEBSITE
-/*
-contributors: Patricio Gonzalez Vivo
-description: clamp a value between 0 and 1
-use: <float|vec2|vec3|vec4> saturation(<float|vec2|vec3|vec4> value)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_SATURATE 
 #define saturate(V) clamp(V, 0.0, 1.0)
-
-/*
-contributors: Narkowicz 2015
-description: ACES Filmic Tone Mapping Curve. https://knarkowicz.wordpress.com/2016/01/06/aces-filmic-tone-mapping-curve/
-use: <vec3|vec4> tonemapACES(<vec3|vec4> x)
-*/
 #define FNC_TONEMAPACES 
 vec3 tonemapACES(vec3 v) {
     const float a = 2.51;
@@ -231,19 +210,6 @@ vec4 tonemapACES(in vec4 v) {
 }
 #define RANDOM_SINLESS 
 #define RANDOM_HIGHER_RANGE 
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 #define RANDOM_SCALE vec4(.1031, .1030, .0973, .1099)
 #define FNC_RANDOM 
 float random(in float x) {
@@ -317,38 +283,18 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-
-// The raymarching volume renderer used in this shader seems to be heavily
-// customized, so that it’s not really possible to adapt it to LYGIA’s
-// raymarcher. For consistency’s sake, we can still use macros with the same
-// names as LYGIA.
 #define RAYMARCH_MIN_DIST max(length(rayOrigin) - outerRadius, 0.)
 #define RAYMARCH_VOLUME_SAMPLES 150
 #define RAYMARCH_MAX_DIST (0.03 * float(RAYMARCH_VOLUME_SAMPLES))
 #define RAYMARCH_VOLUME_SAMPLES_LIGHT 7
 #define RAYMARCH_VOLUME_DITHER 1.0
 #define LIGHT_DIRECTION polar2cart(lightRadius, lightPhi * DEG2RAD, lightTheta * DEG2RAD)
-/*
-contributors: Shadi El Hajj
-description: Medium Structure
-license: MIT License (MIT) Copyright (c) 2024 Shadi EL Hajj
-*/
 #define STR_MEDIUM 
 struct Medium {
     vec3 scattering;
     vec3 absorption;
     float sdf;
 };
-
-/*
-contributors: Shadi El Hajj
-description: |
-    Medium Constructor.
-use:
-    - void mediumNew(out <medium> _mat)
-    - <medium> mediumNew()
-license: MIT License (MIT) Copyright (c) 2024 Shadi EL Hajj
-*/
 #define FNC_MEDIUM_NEW 
 void mediumNew(out Medium _mat) {
     _mat.scattering = vec3(1.0, 1.0, 1.0);
@@ -371,13 +317,6 @@ Medium mediumNew(vec3 scattering, float sdf) {
     return mediumNew(scattering, vec3(0.0, 0.0, 0.0), sdf);
 }
 
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -394,16 +333,6 @@ license:
 #define GOLDEN_ANGLE 2.39996323
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
-/*
-contributors: Patricio Gonzalez Vivo
-description: extend GLSL Max function to add more arguments
-use:
-    - <float> mmax(<float> A, <float> B, <float> C[, <float> D])
-    - <vec2|vec3|vec4> mmax(<vec2|vec3|vec4> A)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_MMAX 
 float mmax(in float a, in float b) { return max(a, b); }
 float mmax(in float a, in float b, in float c) { return max(a, max(b, c)); }
@@ -411,28 +340,12 @@ float mmax(in float a, in float b, in float c, in float d) { return max(max(a, b
 float mmax(const vec2 v) { return max(v.x, v.y); }
 float mmax(const vec3 v) { return mmax(v.x, v.y, v.z); }
 float mmax(const vec4 v) { return mmax(v.x, v.y, v.z, v.w); }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 2x2 rotation matrix
-use: <mat2> rotate2d(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE2D 
 mat2 rotate2d(const in float r){
     float c = cos(r);
     float s = sin(r);
     return mat2(c, s, -s, c);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dX(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE3DX 
 mat3 rotate3dX(const in float r){
     float c = cos(r);
@@ -441,14 +354,6 @@ mat3 rotate3dX(const in float r){
                 vec3(0.0,c,s),
                 vec3(0.0,-s,c));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dY(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE3DY 
 mat3 rotate3dY(const in float r){
     float c = cos(r);
@@ -457,14 +362,6 @@ mat3 rotate3dY(const in float r){
                 vec3(0.,1.,0.),
                 vec3(s,0.,c));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 3x3 rotation matrix
-use: <mat3> rotate3dZ(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ROTATE3DZ 
 mat3 rotate3dZ(const in float r){
     float c = cos(r);
@@ -473,62 +370,29 @@ mat3 rotate3dZ(const in float r){
                 vec3(-s,c,0.),
                 vec3(0.,0.,1.));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Fix the aspect ratio of a space keeping things squared for you.'
-use: <vec2> aspect(<vec2> st, <vec2> st_size)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ASPECT 
 vec2 aspect(vec2 st, vec2 s) {
     st.x = st.x * (s.x / s.y);
     return st;
 }
-/*
-contributors: [Ivan Dianov, Kathy McGuiness]
-description: cartesian to polar transformation.
-use: <vec2|vec3> cart2polar(<vec2|vec3> st)
-*/
 #define FNC_CART2POLAR 
 vec2 cart2polar(in vec2 st) {
     return vec2(atan(st.y, st.x), length(st));
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 cart2polar( in vec3 st ) {
     float r = length(st);
     float phi = acos(st.z/r);
     float theta = atan(st.y, st.x);
     return vec3(r, phi, theta);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_CENTER 
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-/*
-contributors: [Ivan Dianov, Shadi El Hajj]
-description: polar to cartesian conversion.
-use: polar2cart(<vec2> polar)
-*/
 #define FNC_POLAR2CART 
 vec2 polar2cart(in vec2 polar) {
     return vec2(cos(polar.x), sin(polar.x)) * polar.y;
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 polar2cart( in float r, in float phi, in float theta) {
     float x = r * cos(theta) * sin(phi);
     float y = r * sin(theta) * sin(phi);
@@ -621,7 +485,7 @@ vec3 raymarchVolume(vec3 rayOrigin, vec3 rayDirection, vec2 st, float minDist, v
                     if (density < 0.0005)
                         scatteredLuminance += transmittance * highlightColor.rgb;
                     if (frand() < 1. / attenuationL) {
-                        float stepSizeL = 0.2; // RAYMARCH_MAX_DIST/float(RAYMARCH_VOLUME_SAMPLES_LIGHT);
+                        float stepSizeL = 0.2;
                         vec3 rayDirectionL = normalize(LIGHT_DIRECTION);
                         vec3 shadow = raymarchVolumeShadowTransmittance(position, rayDirectionL, stepSizeL);
                         vec3 L = lightColor.rgb * lightIntensity;
@@ -632,7 +496,7 @@ vec3 raymarchVolume(vec3 rayOrigin, vec3 rayDirection, vec2 st, float minDist, v
                         break;
                     }
                     if (frand() > absorbance) {
-                        rayDirection = vec3(1, 0, 0) * rotate3dZ(-frand() * TWO_PI) * rotate3dX(-frand() * TWO_PI); // random direction
+                        rayDirection = vec3(1, 0, 0) * rotate3dZ(-frand() * TWO_PI) * rotate3dX(-frand() * TWO_PI);
                         transmittance *= extinction;
                     }
                 }
@@ -655,15 +519,13 @@ vec2 sampleAperture(int nbBlades, float rotation)
     tri.y *= sqrt(1. - side*side);
     return tri * rotate2d(rotation * DEG2RAD + float(blade) / float(nbBlades) * TWO_PI);
 }
-// The Shadertoy shader uses the direction argument to return the color from a
-// cubemap, which is impossible in an ISF shader.
 vec3 backgroundColor(vec3 direction)
 {
     return vec3(0);
 }
 void main()
 {
-    if (PASSINDEX == 0) // Shadertoy Buffer A
+    if (PASSINDEX == 0)
     {
         vec2 uv = gl_FragCoord.xy / RENDERSIZE;
         seed = uv * 1000. + log(vec2(FRAMEINDEX));
@@ -676,12 +538,12 @@ void main()
         vec3 cameraPosition = vec3(0, 0, -2.5) * cameraMatrix;
         cameraMatrix = rotate3dZ(-0.5 * sin(TIME_SCALED * 0.3)) * cameraMatrix;
         vec3 rayDirection = normalize(focalPoint - aperture) * cameraMatrix;
-        float minDist = 1./0.; // Not used
+        float minDist = 1./0.;
         gl_FragColor = vec4(raymarchVolume(cameraPosition + aperture * cameraMatrix, rayDirection, uv, minDist, backgroundColor(rayDirection)), 1);
         if (FRAMEINDEX > 0)
             gl_FragColor += IMG_THIS_PIXEL(cloud) * motionBlur;
     }
-    else // Shadertoy Image
+    else
     {
         vec4 color = IMG_THIS_PIXEL(cloud);
         color /= color.a;

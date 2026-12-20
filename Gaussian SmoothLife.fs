@@ -139,14 +139,8 @@
         }
     ]
 }*/
-// #define ISF_EDITOR_WEBSITE
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -164,27 +158,16 @@ license:
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
 #define SQRT_TWO_PI 2.5066282746310005024157652848110
-/*
-contributors: [Ivan Dianov, Shadi El Hajj]
-description: polar to cartesian conversion.
-use: polar2cart(<vec2> polar)
-*/
 #define FNC_POLAR2CART 
 vec2 polar2cart(in vec2 polar) {
     return vec2(cos(polar.x), sin(polar.x)) * polar.y;
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 polar2cart( in float r, in float phi, in float theta) {
     float x = r * cos(theta) * sin(phi);
     float y = r * sin(theta) * sin(phi);
     float z = r * cos(phi);
     return vec3(x, y, z);
 }
-
-//
-// Shadertoy Buffer A
-//
-// the logistic function is used as a smooth step function
 float logistic(float x, float midpoint, float quarterInverseSteepness)
 {
     float steepness = 4. / quarterInverseSteepness;
@@ -192,33 +175,12 @@ float logistic(float x, float midpoint, float quarterInverseSteepness)
 }
 float logisticPulse(float x, float midpoint1, float midpoint2, float quarterInverseSteepness)
 {
-    // In general, midpoint1 should be less than midpoint2.
     return logistic(x, midpoint1, quarterInverseSteepness) * (1. - logistic(x, midpoint2, quarterInverseSteepness));
 }
 float transformedLogistic(float x, float yShift, float maxValue, float quarterInverseSteepness)
 {
-    // The original Shadertoy shader effectively uses:
-    //    return yShift * (1. - logistic(x, 0.5, quarterInverseSteepness)) + maxValue * logistic(x, 0.5, quarterInverseSteepness);
-    // Simplifying this shows that this isn’t really two logistic functions.
-    // It’s actually one logistic function shifted vertically by yShift with a
-    // maximum value of maxValue:
-    //
-    //          ╭              1          ╮                       1
-    // yShift × │ 1 - ------------------- │ + maxValue × -------------------
-    //          ╰     1 + exp(-(x - 0.5)) ╯              1 + exp(-(x - 0.5))
-    //
-    //                yShift                maxValue
-    // yShift - ------------------- + -------------------
-    //          1 + exp(-(x - 0.5))   1 + exp(-(x - 0.5))
-    //
-    //           maxValue - yShift
-    // yShift + -------------------
-    //          1 + exp(-(x - 0.5))
     return yShift + (maxValue - yShift) * logistic(x, 0.5, quarterInverseSteepness);
 }
-//
-// Shadertoy Buffer B
-//
 struct GaussianSummation {
     vec2 a;
     vec2 d;
@@ -241,7 +203,6 @@ vec2 GaussianSummation_computeGaussian(GaussianSummation gaussianSummation, floa
 }
 void addCell(inout float new, vec2 normalizedCoordinate)
 {
-    // from chronos' SmoothLife shader https://www.shadertoy.com/view/XtdSDn
     float dst = length(gl_FragCoord.xy - normalizedCoordinate * RENDERSIZE);
     if (dst <= or) {
         new = step((ir + 1.5), dst) * (1. - step(or, dst));
@@ -251,7 +212,7 @@ void main()
 {
     vec2 tx = 1. / RENDERSIZE;
     vec2 uv = gl_FragCoord.xy * tx;
-    if (PASSINDEX == 0) // Shadertoy Buffer A
+    if (PASSINDEX == 0)
     {
         vec4 current = IMG_NORM_PIXEL(cells, uv);
         current += inputImageAmount * IMG_NORM_PIXEL(inputImage, uv);
@@ -265,8 +226,6 @@ void main()
         if (addCellsWithMouse) {
             addCell(new, mouse.xy);
         }
-        // For unclear reasons, FRAMEINDEX must be strictly less than 5, not 1,
-        // here.
         if (FRAMEINDEX < 5 || addCells) {
             float initialCellCount = min(RENDERSIZE.x, RENDERSIZE.y) / 50.;
             for (float i = 0.; i < initialCellCount; i++) {
@@ -276,7 +235,7 @@ void main()
         }
         gl_FragColor = vec4(new, fullness, current.w);
     }
-    else if (PASSINDEX == 1 || PASSINDEX == 2) // Shadertoy Buffer B and C
+    else if (PASSINDEX == 1 || PASSINDEX == 2)
     {
         if (PASSINDEX == 1) {
             if (mod(float(FRAMEINDEX), 2.) < 1.) {
@@ -292,14 +251,12 @@ void main()
             }
         }
         GaussianSummation gaussianSummation = GaussianSummation_create(or, ir);
-        // centermost term
         if (PASSINDEX == 1) {
             gaussianSummation.acc += gaussianSummation.a * IMG_NORM_PIXEL(cells, uv).x;
         } else {
             gaussianSummation.acc += gaussianSummation.a * IMG_NORM_PIXEL(summation1, uv).x;
         }
         gaussianSummation.sum += gaussianSummation.a;
-        // sum up remaining terms symmetrically
         for (int i = 1; i <= oc; i++) {
             float fi = float(i);
             vec2 g = GaussianSummation_computeGaussian(gaussianSummation, fi);
@@ -315,7 +272,7 @@ void main()
         vec2 pass = gaussianSummation.acc / gaussianSummation.sum;
         gl_FragColor = vec4(pass, 0, 1);
     }
-    else // Shadertoy Image
+    else
     {
         vec4 color = IMG_NORM_PIXEL(cells, uv);
         gl_FragColor = vec4(color.r * vec3(1) + color.g * vec3(1, 0.5, 0) + color.b * vec3(0, 0.5, 1), 1);

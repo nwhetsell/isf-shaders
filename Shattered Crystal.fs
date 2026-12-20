@@ -42,25 +42,14 @@
     ],
     "ISFVSN": "2"
 }*/
-/*
-contributors: Patricio Gonzalez Vivo
-description: returns a 2x2 rotation matrix
-use: <mat2> rotate2d(<float> radians)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_ROTATE2D 
 mat2 rotate2d(const in float r){
     float c = cos(r);
     float s = sin(r);
     return mat2(c, s, -s, c);
 }
-/*
-contributors:  Inigo Quiles
-description: generate the SDF of a box
-use: <float> boxSDF( in <vec3> pos [, in <vec3> borders ] ) 
-*/
 #define FNC_BOXSDF 
 float boxSDF( vec3 p ) {
     vec3 d = abs(p);
@@ -70,55 +59,27 @@ float boxSDF( vec3 p, vec3 b ) {
     vec3 d = abs(p) - b;
     return min(max(d.x,max(d.y,d.z)),0.0) + length(max(d,0.0));
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Fix the aspect ratio of a space keeping things squared for you.'
-use: <vec2> aspect(<vec2> st, <vec2> st_size)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_ASPECT 
 vec2 aspect(vec2 st, vec2 s) {
     st.x = st.x * (s.x / s.y);
     return st;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_CENTER 
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-// "shatter" function - subtracts a bunch of semi-random planes from the object
 float sh(vec3 p, float d, float a, float s, float o)
 {
-    // loop for each plane
     for (float i = 0.; i < 9.; i++) {
-        // apply semi-random rotation
         p.xy *= rotate2d(a);
         p.xz *= rotate2d(a * 0.5);
         p.yz *= rotate2d(a + a);
-        // pick semi-random axis for plane
         float c = mod(i, 3.) == 0. ? p.x : mod(i, 3.) == 1. ? p.y : p.z;
-        // subtract plane from object, using onioning and offset
-        // to give the plane thickness and move it away from the centre
         c = abs(c - o) - s;
         d = max(d, -c);
     }
-    return d; // return final sdf value
+    return d;
 }
-// scene/map function
 float time = 0.;
 vec4 subsurfaceColor = vec4(0, 0, 0, 1);
 vec4 glowColor = vec4(0, 0, 0, 0);
@@ -126,26 +87,20 @@ float objectTransmission = 0.;
 float indexOfRefraction = 0.;
 float mp(vec3 p)
 {
-    // rotate entire scene slowly
     p.xz *= rotate2d(time * 0.03 + 1.);
     p.yz *= rotate2d(time * 0.05 + 0.5);
-    // create 2 boxes - one is the actual object, one is purely used for my fake subsurface
     float d = boxSDF(p, vec3(objectSize)) - 0.1;
     float c = boxSDF(p, vec3(subsurfaceSize));
-    // shatter box
     d = sh(p, d, sin(time * 0.01 + 0.3) * 3., (cos(time * 0.1) * 0.5 + 0.5) * 0.5 + 0.008, 0.4);
-    // set scene distance, add glow
     float sceneDistance = d;
     glowColor.rgb += 0.001 / (0.001 + d*d) * normalize(p*p) * 0.008;
-    // set object values - doing inside the scene allows for easier and nicer effects!
     if (sceneDistance < 0.001) {
-        subsurfaceColor = pow(c, 3.) * baseSubsurfaceColor; // fake subsurface
-        indexOfRefraction = 1.5 + c * 0.1; // index of refraction
-        objectTransmission = 0.8 - c * 0.2; // object transmission
+        subsurfaceColor = pow(c, 3.) * baseSubsurfaceColor;
+        indexOfRefraction = 1.5 + c * 0.1;
+        objectTransmission = 0.8 - c * 0.2;
     }
-    return sceneDistance; // return the distance - this is only used for the normals function
+    return sceneDistance;
 }
-// inlined raymarcher. Mostly standard, but multiplies the scene distance by the inversion factor
 void tr(vec3 rayOrigin, vec3 originalRayDirection, float transparencyInversion, out float currentDistance)
 {
     currentDistance = 0.;
@@ -157,57 +112,52 @@ void tr(vec3 rayOrigin, vec3 originalRayDirection, float transparencyInversion, 
             break;
     }
 }
-// inlined normal calculation. Using this mat3 is actually slightly less compact, but much cleaner
 vec3 nm(vec3 currentRayPosition)
 {
     mat3 k = mat3(currentRayPosition, currentRayPosition, currentRayPosition) - mat3(.0001);
     return normalize(mp(currentRayPosition) - vec3(mp(k[0]), mp(k[1]), mp(k[2])));
 }
-// pixel "shader" (coloury bits)
 vec4 px(vec3 currentRayPosition, vec3 currentRayNormal, vec3 currentRayDirection, float currentDistance)
 {
     vec4 currentColor;
     if (currentDistance > 16.) {
-        currentColor = backgroundColor + length(currentRayDirection * currentRayDirection) * 0.2 + glowColor; // assign current color to background colour + glow
+        currentColor = backgroundColor + length(currentRayDirection * currentRayDirection) * 0.2 + glowColor;
     } else {
-        // axis-based diffuse lighting
         vec3 l = vec3(0.7, 0.4, 0.9);
         float df = length(currentRayNormal * l);
-        // very basic fresnel effect and custom specular effect
         float fr = pow(1. - df, 2.) * 0.5;
         float sp = (1. - length(cross(currentRayDirection, currentRayNormal))) * 0.2;
-        float ao = min(mp(currentRayPosition + currentRayNormal * 0.5) - 0.5, 0.3) * 0.3; // custom ambient occulusion effect
-        currentColor = objectColor * (df + fr + subsurfaceColor) + fr + sp + ao + glowColor; // mix it all together
+        float ao = min(mp(currentRayPosition + currentRayNormal * 0.5) - 0.5, 0.3) * 0.3;
+        currentColor = objectColor * (df + fr + subsurfaceColor) + fr + sp + ao + glowColor;
     }
     return currentColor;
 }
 void main()
 {
-    time = mod(TIME + 19., 120.); // keep time low to reduce issues
+    time = mod(TIME + 19., 120.);
     vec2 uv = 0.5 * aspect(center(gl_FragCoord.xy / RENDERSIZE), RENDERSIZE);
-    // ray origin and direction
     vec3 rayOrigin = vec3(0, 0 , -8);
     vec3 originalRayDirection = normalize(vec3(uv, 1));
     float currentTransmission = 1.;
     float transparencyInversion = 1.;
     vec4 finalColor = vec4(0);
-    for (int i = 0; i < 6 * 2; i++) { // compacted transparency loop - depth 6 (2 pass per layer)
+    for (int i = 0; i < 6 * 2; i++) {
         float currentDistance;
         tr(rayOrigin, originalRayDirection, transparencyInversion, currentDistance);
         vec3 currentRayPosition = rayOrigin + originalRayDirection * currentDistance;
         vec3 currentRayNormal = nm(currentRayPosition);
         vec3 currentRayDirection = originalRayDirection;
-        rayOrigin = currentRayPosition - currentRayNormal * (0.01 * transparencyInversion); // trace and calculate values
-        originalRayDirection = refract(currentRayDirection, currentRayNormal * transparencyInversion, transparencyInversion > 0. ? 1. / indexOfRefraction : indexOfRefraction); // refract
+        rayOrigin = currentRayPosition - currentRayNormal * (0.01 * transparencyInversion);
+        originalRayDirection = refract(currentRayDirection, currentRayNormal * transparencyInversion, transparencyInversion > 0. ? 1. / indexOfRefraction : indexOfRefraction);
         if (length(originalRayDirection) == 0.)
-            originalRayDirection = reflect(currentRayDirection, currentRayNormal * transparencyInversion); // reflect if refraction failed
+            originalRayDirection = reflect(currentRayDirection, currentRayNormal * transparencyInversion);
         vec4 currentColor = px(currentRayPosition, currentRayNormal, currentRayDirection, currentDistance);
         transparencyInversion *= -1.;
         if (transparencyInversion < 0.)
-            finalColor = mix(finalColor, currentColor, currentTransmission); // get colour and mix it
+            finalColor = mix(finalColor, currentColor, currentTransmission);
         currentTransmission *= objectTransmission;
         if (currentTransmission <= 0. || currentDistance > 128.)
-            break; // update trasmission and break if needed
+            break;
     }
-    gl_FragColor = finalColor; // output colour
+    gl_FragColor = finalColor;
 }

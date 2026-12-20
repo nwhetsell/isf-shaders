@@ -45,26 +45,11 @@
     ],
     "ISFVSN": "2"
 }*/
-/*
-contributor: nan
-description: |
-    Computes the luminance of the specified linear RGB color using the luminance coefficients from Rec. 709.
-    Note, ThreeJS seems to inject this in all their shaders. Which could lead to issues
-use: luminance(<vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_LUMINANCE 
 float luminance(in vec3 linear) { return dot(linear, vec3(0.21250175, 0.71537574, 0.07212251)); }
 float luminance(in vec4 linear) { return luminance( linear.rgb ); }
-/*
-contributors: Inigo Quiles
-description: cubic polynomial https://iquilezles.org/articles/smoothsteps/
-use: <float|vec2|vec3|vec4> cubic(<float|vec2|vec3|vec4> value[, <float> in, <float> out]);
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_functions.frag
-*/
 #define FNC_CUBIC 
 float cubic(const in float v) { return v*v*(3.0-2.0*v); }
 vec2 cubic(const in vec2 v) { return v*v*(3.0-2.0*v); }
@@ -102,7 +87,6 @@ vec4 cubic(const in vec4 v, in float slope0, in float slope1) {
     vec4 v3 = v * v2;
     return a * v3 + b * v2 + c * v;
 }
-// Perceptually uniform __________________________________________
 vec3 viridis(float t) {
     t = clamp(t, 0.0, 1.0);
     return clamp(vec3((0.279996+t*(-0.134457+t*(2.122880+t*(-14.447920+t*(24.707924+t*-11.544445))))),
@@ -133,7 +117,6 @@ vec3 cividis(float t) {
                       (0.141992+t*(0.611236+t*0.144193)),
                       (0.322998+t*(1.722691+t*(-9.616038+t*(23.625510+t*(-25.027807+t*9.186618)))))), 0.0, 1.0);
 }
-// Sequential ____________________________________________________
 vec3 Blues(float t) {
     t = clamp(t, 0.0, 1.0);
     return clamp(vec3((0.943647+t*(-0.158191+t*(-2.714486+t*1.964217))),
@@ -164,7 +147,6 @@ vec3 gist_heat(float t) {
                       (-1.000000+t*2.000000),
                       (-3.000000+t*4.000000)), 0.0, 1.0);
 }
-// Diverging _____________________________________________________
 vec3 PuOr(float t) {
     t = clamp(t, 0.0, 1.0);
     return clamp(vec3((0.485986+t*(2.398392+t*(-1.584602+t*(-4.182565+t*3.070981)))),
@@ -207,7 +189,6 @@ vec3 vanimo(float t) {
                       (0.818465+t*(-3.846036+t*(13.183497+t*(-47.267003+t*(99.476683+t*(-93.181553+t*31.821216)))))),
                       (0.992319+t*(-2.527714+t*(10.402945+t*(-62.417875+t*(150.898725+t*(-151.735532+t*55.072110))))))), 0.0, 1.0);
 }
-// Cyclic ________________________________________________________
 vec3 twilight(float t) {
     t = mod(t, 1.0);
     return clamp(vec3((0.897036+t*(-0.500906+t*(-32.924592+t*(39.298855+t*(1589.934161+t*(-10217.887694+t*(28758.002857+t*(-44189.416403+t*(38446.974582+t*(-17814.940348+t*3421.441781)))))))))),
@@ -224,7 +205,6 @@ vec3 hsv(float t){
  vec3 rgb = clamp(abs(mod(t*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0);
  return cubic(rgb);
 }
-// Miscellaneous _________________________________________________
 vec3 cubehelix(float t) {
     t = clamp(t, 0.0, 1.0);
     return clamp(vec3((-0.013249+t*(2.275258+t*(-8.817343+t*(-53.364075+t*(404.975951+t*(-860.459961+t*(757.174851+t*-240.797852))))))),
@@ -254,19 +234,16 @@ void main()
     vec4 inputColor = IMG_THIS_PIXEL(inputImage);
     float t = luminance(inputColor);
     vec3 color;
-    // Perceptually uniform
          if (id == 0) color = viridis(t);
     else if (id == 1) color = plasma(t);
     else if (id == 2) color = inferno(t);
     else if (id == 3) color = magma(t);
     else if (id == 4) color = cividis(t);
-    // Sequential
     else if (id == 5) color = Blues(t);
     else if (id == 6) color = YlGnBu(t);
     else if (id == 7) color = bone(t);
     else if (id == 8) color = afmhot(t);
     else if (id == 9) color = gist_heat(t);
-    // Diverging
     else if (id == 10) color = PuOr(t);
     else if (id == 11) color = RdBu(t);
     else if (id == 12) color = Spectral(t);
@@ -274,16 +251,13 @@ void main()
     else if (id == 14) color = berlin(t);
     else if (id == 15) color = managua(t);
     else if (id == 16) color = vanimo(t);
-    // Cyclic
     else if (id == 17) color = twilight(t);
     else if (id == 18) color = twilight_shifted(t);
     else if (id == 19) color = hsv(t);
-    // Miscellaneous
     else if (id == 20) color = cubehelix(t);
     else if (id == 21) color = CMRmap(t);
     else if (id == 22) color = rainbow(t);
     else if (id == 23) color = turbo(t);
-    // Gray
     else color = vec3(clamp(t, 0.0, 1.0));
     gl_FragColor = vec4(color, inputColor.a);
 }

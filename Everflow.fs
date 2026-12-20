@@ -148,35 +148,13 @@
         }
     ]
 }*/
-// #define ISF_EDITOR_WEBSITE
-/*
-contributor: nan
-description: |
-    Computes the luminance of the specified linear RGB color using the luminance coefficients from Rec. 709.
-    Note, ThreeJS seems to inject this in all their shaders. Which could lead to issues
-use: luminance(<vec3|vec4> color)
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
+// This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+// Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 #define FNC_LUMINANCE 
 float luminance(in vec3 linear) { return dot(linear, vec3(0.21250175, 0.71537574, 0.07212251)); }
 float luminance(in vec4 linear) { return luminance( linear.rgb ); }
 #define RANDOM_HIGHER_RANGE 
 #define RANDOM_SINLESS 
-/*
-contributors: ["Patricio Gonzalez Vivo", "David Hoskins", "Inigo Quilez"]
-description: Pass a value and get some random normalize value between 0 and 1
-use: float random[2|3](<float|vec2|vec3> value)
-options:
-    - RANDOM_HIGHER_RANGE: for working with a range over 0 and 1
-    - RANDOM_SINLESS: Use sin-less random, which tolerates bigger values before producing pattern. From https://www.shadertoy.com/view/4djSRW
-    - RANDOM_SCALE: by default this scale if for number with a big range. For producing good random between 0 and 1 use bigger range
-examples:
-    - /shaders/generative_random.frag
-license:
-    - MIT License (MIT) Copyright 2014, David Hoskins
-*/
 #define RANDOM_SCALE vec4(.1031, .1030, .0973, .1099)
 #define FNC_RANDOM 
 float random(in float x) {
@@ -250,13 +228,6 @@ vec4 random4(vec4 p4) {
     p4 += dot(p4, p4.wzxy + 19.19);
     return fract((p4.xxyz + p4.yzzw) * p4.zywx);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: some useful math constants
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define EIGHTH_PI 0.39269908169
 #define QTR_PI 0.78539816339
 #define HALF_PI 1.5707963267948966192313216916398
@@ -273,20 +244,6 @@ license:
 #define GOLDEN_ANGLE 2.39996323
 #define DEG2RAD (PI / 180.0)
 #define RAD2DEG (180.0 / PI)
-/*
-contributors: Patricio Gonzalez Vivo
-description: Returns a rectangular SDF
-use:
-    - rectSDF(<vec2> st [, <vec2|float> size])
-    - rectSDF(<vec2> st [, <vec2|float> size, float radius])
-options:
-    - CENTER_2D: vec2, defaults to vec2(.5)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_RECTSDF 
 float rectSDF(vec2 p, vec2 b, float r) {
     vec2 d = abs(p - 0.5) * 4.2 - b + vec2(r);
@@ -307,85 +264,44 @@ float rectSDF(in vec2 st) {
     return rectSDF(st, vec2(1.0));
 }
 float rectSDF_without_transform(vec2 p, vec2 b) {
-    // For unclear reasons, the LYGIA function shifts by 0.5 and scales by 4.2.
     return rectSDF((p + 0.5) / 4.2, b, 0.);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: "It center the coordinates from 0 to 1 to -1 to 1\nSo the center goes\
-    \ from 0.5 to 0.0. \n"
-use: <float|vec2|vec3> center(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_CENTER 
 float center(float x) { return x * 2.0 - 1.0; }
 vec2 center(vec2 v) { return v * 2.0 - 1.0; }
 vec3 center(vec3 v) { return v * 2.0 - 1.0; }
-/*
-contributors: [Ivan Dianov, Shadi El Hajj]
-description: polar to cartesian conversion.
-use: polar2cart(<vec2> polar)
-*/
 #define FNC_POLAR2CART 
 vec2 polar2cart(in vec2 polar) {
     return vec2(cos(polar.x), sin(polar.x)) * polar.y;
 }
-// https://mathworld.wolfram.com/SphericalCoordinates.html
 vec3 polar2cart( in float r, in float phi, in float theta) {
     float x = r * cos(theta) * sin(phi);
     float y = r * sin(theta) * sin(phi);
     float z = r * cos(phi);
     return vec3(x, y, z);
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: 'Moves the center from 0.0 to 0.5'
-use: <float|vec2|vec3> uncenter(<float|vec2|vec3> st)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/draw_shapes.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_UNCENTER 
 float uncenter(float v) { return v * 0.5 + 0.5; }
 vec2 uncenter(vec2 v) { return v * 0.5 + 0.5; }
 vec3 uncenter(vec3 v) { return v * 0.5 + 0.5; }
-/*
-contributors: Patricio Gonzalez Vivo
-description: gaussian coefficient
-use: <vec4|vec3|vec2|float> gaussian(<float> sigma, <vec4|vec3|vec2|float> d)
-examples:
-    - https://raw.githubusercontent.com/patriciogonzalezvivo/lygia_examples/main/math_gaussian.frag
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
 #define FNC_GAUSSIAN 
 float gaussian(float d, float s) { return exp(-(d*d) / (2.0 * s*s)); }
 float gaussian( vec2 d, float s) { return exp(-( d.x*d.x + d.y*d.y) / (2.0 * s*s)); }
 float gaussian( vec3 d, float s) { return exp(-( d.x*d.x + d.y*d.y + d.z*d.z ) / (2.0 * s*s)); }
 float gaussian( vec4 d, float s) { return exp(-( d.x*d.x + d.y*d.y + d.z*d.z + d.w*d.w ) / (2.0 * s*s)); }
-
+#define FLT_MAX 3.402823466e+38
 #define SQRT1_2 0.7071067811865475244008443621048
 #define FNC_GAUSSIAN_ADDITIONS 
 float gaussian(float d) { return gaussian(d, SQRT1_2); }
 float gaussian( vec2 d) { return gaussian(d, SQRT1_2); }
 float gaussian( vec3 d) { return gaussian(d, SQRT1_2); }
 float gaussian( vec4 d) { return gaussian(d, SQRT1_2); }
-//
-// Shadertoy Common
-//
 float Pf(vec2 rho)
 {
     return mix(
         0.5 * rho.x,
         0.04 * rho.x * (rho.x / fluid_rho - 1.),
-        GF // Water pressure
+        GF
     );
 }
 float border(vec2 p)
@@ -404,14 +320,6 @@ vec3 bN(vec2 p)
              vec3( 0, -1./h, 0.25) * border(p + vec2( 0, -h));
     return vec3(normalize(r.xy), r.z + EPSILON);
 }
-// The Shadertoy shader uses the functions `floatBitsToUint` and
-// `uintBitsToFloat` to pack more than 4 floats (5 in this case) into a
-// 4-component pixel. These functions are available in GLSL v3.30 (OpenGL v3.3)
-// and later, but some ISF hosts (notably Videosync) use GLSL v1.50
-// (OpenGL v3.2). We can work around this by effectively running Shadertoy
-// buffers twice, but the packing operations in the Shadertoy shader also
-// perform a `clamp` on the packed data. Without the `clamp` calls, this shader
-// seems to blow up numerically.
 #define POST_UNPACK(X) center(clamp(X, 0., 1.))
 #define PRE_PACK(X) clamp(uncenter(X), 0., 1.)
 struct particle
@@ -428,30 +336,25 @@ particle getParticle(vec4 positionAndMass, vec4 velocity, vec2 pos)
     P.M = positionAndMass.zw;
     return P;
 }
-// diffusion amount
 vec3 distribution(vec2 x, vec2 p, float K)
 {
     vec4 aabb0 = vec4(p - 0.5, p + 0.5);
     vec4 aabb1 = vec4(x - K * 0.5, x + K * 0.5);
     vec4 aabbX = vec4(max(aabb0.xy, aabb1.xy), min(aabb0.zw, aabb1.zw));
-    vec2 center = 0.5 * (aabbX.xy + aabbX.zw); // center of mass
-    vec2 size = max(aabbX.zw - aabbX.xy, 0.); // only positive
-    float m = size.x * size.y / (K * K); // relative amount
-    // if any of the dimensions are 0 then the mass is 0
+    vec2 center = 0.5 * (aabbX.xy + aabbX.zw);
+    vec2 size = max(aabbX.zw - aabbX.xy, 0.);
+    float m = size.x * size.y / (K * K);
     return vec3(center, m);
 }
 void main()
 {
     vec2 position = gl_FragCoord.xy;
-    if (PASSINDEX == 0 || PASSINDEX == 1) // Shadertoy Buffer A
+    if (PASSINDEX == 0 || PASSINDEX == 1)
     {
         particle P;
         P.X = vec2(0);
         P.V = vec2(0);
         P.M = vec2(0);
-        // Diffusion and advection: basically integrate over all updated
-        // neighbor distributions that fall inside of this pixel. This makes the
-        // tracking conservative.
         for (int i = -2; i <= 2; i++)
         for (int j = -2; j <= 2; j++) {
             vec2 translatedPosition = position + vec2(i, j);
@@ -461,25 +364,20 @@ void main()
                 IMG_PIXEL(bufferB, wrappedPosition),
                 translatedPosition
             );
-            P0.X += P0.V * dt; //integrate position
+            P0.X += P0.V * dt;
             float difR = 0.9 + 0.21 * smoothstep(fluid_rho * 0., fluid_rho / 3., P0.M.x);
             vec3 D = distribution(P0.X, position, difR);
-            // the deposited mass into this cell
             float m = P0.M.x * D.z;
-            // add weighted by mass
             P.X += D.xy * m;
             P.V += P0.V * m;
             P.M.y += P0.M.y * m;
-            // add mass
             P.M.x += m;
         }
-        // normalization
         if (P.M.x != 0.) {
             P.X /= P.M.x;
             P.V /= P.M.x;
             P.M.y /= P.M.x;
         }
-        // initial condition
         if (FRAMEINDEX < 2 || restart) {
             P.X = position;
             vec3 rand = random3(position);
@@ -499,7 +397,7 @@ void main()
             gl_FragColor = vec4(PRE_PACK(P.V), 0, 1);
         }
     }
-    else if (PASSINDEX == 2) // Shadertoy Buffer B
+    else if (PASSINDEX == 2)
     {
         vec2 wrappedPosition = mod(position, RENDERSIZE);
         particle P = getParticle(
@@ -507,8 +405,7 @@ void main()
             IMG_PIXEL(bufferA_velocity, wrappedPosition),
             position
         );
-        if (P.M.x != 0.) { // not vacuum
-            // Compute the SPH force
+        if (P.M.x != 0.) {
             vec2 F = vec2(0);
             vec3 avgV = vec3(0);
             for (int i = -2; i <= 2; i++)
@@ -526,24 +423,19 @@ void main()
                 avgV += P0.M.x * gaussian(dx) * vec3(P0.V, 1);
             }
             avgV.xy /= avgV.z;
-            // viscosity
             F += viscosity * P.M.x * (avgV.xy - P.V);
-            // gravity
             F += P.M.x * vec2(0, gravity);
             if (enableMouse) {
                 float d = distance(mouse.xy * RENDERSIZE, P.X) / 20.;
                 F += exp(-d * d);
             }
-            // integrate
             P.V += F * dt / P.M.x;
-            // border
             vec3 N = bN(P.X);
             float vdotN = step(N.z, border_h) * dot(-N.xy, P.V);
             P.V += 0.5 * (N.xy * vdotN + N.xy * abs(vdotN));
             if (N.z < 0.) {
                 P.V = vec2(0);
             }
-            // velocity limit
             float v = length(P.V);
             if (v > maxSpeed) {
                 P.V /= v;
@@ -551,7 +443,7 @@ void main()
         }
         gl_FragColor = vec4(PRE_PACK(P.V), 0, 1);
     }
-    else if (PASSINDEX == 3) // Shadertoy Buffer C
+    else if (PASSINDEX == 3)
     {
         vec2 wrappedPosition = mod(position, RENDERSIZE);
         particle P = getParticle(
@@ -559,7 +451,6 @@ void main()
             IMG_PIXEL(bufferA_velocity, wrappedPosition),
             position
         );
-        // particle render
         vec4 rho = vec4(0);
         for (int i = -2; i <= 2; i++)
         for (int j = -2; j <= 2; j++) {
@@ -570,12 +461,11 @@ void main()
                 IMG_PIXEL(bufferA_velocity, wrappedPosition),
                 translatedPosition
             );
-            // how much mass falls into this pixel
             rho += vec4(P.V, P.M) * gaussian(position - P0.X);
         }
         gl_FragColor = rho;
     }
-    else // Shadertoy Image
+    else
     {
         vec2 wrappedPosition = mod(position, RENDERSIZE);
         particle P = getParticle(
@@ -583,7 +473,6 @@ void main()
             IMG_PIXEL(bufferB, wrappedPosition),
             position
         );
-        // border render
         vec3 Nb = bN(P.X);
         float bord = smoothstep(2. * border_h, border_h * 0.5, border(position));
         vec4 rho = IMG_PIXEL(bufferC, position);
@@ -597,7 +486,6 @@ void main()
                           pow(max(dot(Nb.xy, polar2cart(vec2(1.4, 1))), 0.), 3.);
         float a = pow(smoothstep(fluid_rho * 0., fluid_rho * 2., rho.z), 0.1);
         float b = exp(-1.7 * smoothstep(fluid_rho * 1., fluid_rho * 7.5, rho.z));
-        // Output to screen
         float c = uncenter(tanh(3. * (rho.w - 1.)));
         gl_FragColor = mix(col0, col1, c) * (1.5 * b + specularb * specularAmount) * a;
         gl_FragColor.rgb = tanh(gl_FragColor.rgb * gl_FragColor.rgb);

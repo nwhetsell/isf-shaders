@@ -41,10 +41,12 @@ for path in sorted(Path(".").glob("*.glsl"), key=lambda path: str(path).lower())
     if path.stem in dependencies_by_shader:
         dependencies += f" {dependencies_by_shader[path.stem]}"
 
-    command = "clang $(clang_options)"
+    # C multiline comment regex from
+    # https://stackoverflow.com/questions/13014947/regex-to-match-a-c-style-multiline-comment/36328890#36328890
+    command = r'echo "$$(pcre2grep --multiline "/\\*[^*]*\\*+(?:[^/*][^*]*\\*+)*/" "$<")\n// $(LYGIA_NOTICE)\n// $(REPOSITORY)\n$$(clang $(CLANG_OPTIONS)'
     if path.stem in options_by_shader:
         command += f" {options_by_shader[path.stem]}"
-    command += ' --output="$@" "$<"'
+    command += ' "$<")" > "$@"'
     commands = [command]
     if path.with_suffix(".patch").exists():
         patch_name = f"{path.stem}.patch"
@@ -65,6 +67,12 @@ shaders = \\
 
 all: $(shaders)
 
-clang_options = --preprocess --comments --no-line-commands -fdirectives-only --language=c
+LYGIA_NOTICE = This file may include code from LYGIA (https://github.com/patriciogonzalezvivo/lygia).
+REPOSITORY = Visit https://github.com/nwhetsell/isf-shaders for commented code and license information.
 
-{"".join(rules)}""")
+CLANG_OPTIONS = --preprocess --no-line-commands -fdirectives-only --language=c
+
+{"".join(rules)}
+clean:
+\trm -f $(shaders)
+""")
