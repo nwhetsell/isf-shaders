@@ -461,7 +461,7 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
     m.valid = false;
     for (int i = 0; i < RAYMARCH_SAMPLES; i++) {
         Material res = RAYMARCH_MAP_FNC(ro + rd * t);
-        res.albedo.r = 1. - float(i) / RAYMARCH_SAMPLES;
+        res.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES);
         float dist = res.sdf;
         if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax)
             break;

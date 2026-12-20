@@ -12,7 +12,7 @@ index bfe1629d..e0cec0bd 100644
      m.valid = false;
      for (int i = 0; i < RAYMARCH_SAMPLES; i++) {
          Material res = RAYMARCH_MAP_FNC(ro + rd * t);
-+        res.albedo.r = 1. - float(i) / RAYMARCH_SAMPLES; // Not standard, added for “Le Vortex” shader
++        res.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES); // Not standard, added for “Le Vortex” shader
  #ifdef RAYMARCH_ABS_DIST
          float dist = abs(res.sdf);
  #else
