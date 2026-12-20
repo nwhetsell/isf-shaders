@@ -65,6 +65,7 @@
 #define RANDOM_HIGHER_RANGE
 #define RANDOM_SINLESS
 #include "lygia/generative/random.glsl"
+#include "lygia/space/center.glsl"
 
 
 // Maximum number of cells a ripple can cross.
