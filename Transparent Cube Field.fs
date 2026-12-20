@@ -78,6 +78,14 @@
             "MAX": 5
         },
         {
+            "NAME": "distanceThreshold",
+            "LABEL": "Distance threshold",
+            "TYPE": "float",
+            "DEFAULT": 0.035,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
             "NAME": "rayIncrementFactor",
             "LABEL": "Ray increment factor",
             "TYPE": "float",
@@ -788,48 +796,6 @@ Material materialNew(vec3 albedo, float roughness, float metallic, float sdf) {
     mat.sdf = sdf;
     return mat;
 }
-/*
-contributors: Patricio Gonzalez Vivo
-description: |
-    Material Constructor with all the values set to zero.
-use:
-    - void materialZero(out <material> _mat)
-    - <material> materialZero()
-options:
-    - SURFACE_POSITION
-    - SCENE_BACK_SURFACE
-    - SHADING_MODEL_CLEAR_COAT
-    - MATERIAL_HAS_CLEAR_COAT_NORMAL
-    - SHADING_MODEL_IRIDESCENCE
-    - SHADING_MODEL_SUBSURFACE
-    - SHADING_MODEL_CLOTH
-    - SHADING_MODEL_SPECULAR_GLOSSINESS
-license:
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Prosperity License - https://prosperitylicense.com/versions/3.0.0
-    - Copyright (c) 2021 Patricio Gonzalez Vivo under Patron License - https://lygia.xyz/license
-*/
-void materialZero(out Material _mat) {
-    _mat.albedo = vec4(0.0);
-    _mat.emissive = vec3(0.0);
-    _mat.position = vec3(0.0);
-    _mat.normal = vec3(0.0);
-    _mat.sdf = 0.0;
-    _mat.valid = true;
-    _mat.ior = vec3(0.0);
-    _mat.roughness = 0.0;
-    _mat.metallic = 0.0;
-    _mat.reflectance = 0.0;
-    _mat.ambientOcclusion = 0.0;
-    _mat.clearCoat = 0.0;
-    _mat.clearCoatRoughness = 0.0;
-}
-Material materialZero() {
-    Material mat;
-    materialZero(mat);
-    return mat;
-}
-
-float distanceThreshold = 0.035;
 float raymarchIncrement(Material res) {
     return max(abs(res.sdf) * rayIncrementFactor, distanceThreshold * (1. - rayIncrementFactor + rayIncrementOffset));
 }
@@ -1581,7 +1547,7 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
     float t = tmin;
     Material m = materialNew();
     m.valid = false;
-    for (int i = 0; i < 56; i++) {
+    for (int i = 0; i < 256; i++) {
         Material res = raymarchMap(ro + rd * t);
         float dist = abs(res.sdf);
         if (dist < 0. || t > tmax)
@@ -1754,7 +1720,7 @@ Material raymarchMap(vec3 p)
     // If we’re within the surface threshold, accumulate some color.
     if (normalizedDistance > 0.) {
         // Smoothly interpolate the accumulated surface distance value, then
-        // apply some basic falloff (fog, if you prefer) using the camera to
+        // apply some basic falloff (fog, if you prefer) using the camera-to-
         // surface distance t.
         color += cubic(normalizedDistance) / (1. + t*t * 0.25) * brightness;
     }
@@ -1779,7 +1745,7 @@ void main()
         // pattern that was completely made up on the spot.
         color = mix(
             color,
-            pow(color.x * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
+            pow(color.r * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
             dot(sin(rd.yzx * 8. + sin(rd.zxy * 8.)), vec3(1./6.)) + 0.4
         );
         // Doing the same again, but this time mixing in some green.

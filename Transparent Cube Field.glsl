@@ -78,6 +78,14 @@
             "MAX": 5
         },
         {
+            "NAME": "distanceThreshold",
+            "LABEL": "Distance threshold",
+            "TYPE": "float",
+            "DEFAULT": 0.035,
+            "MIN": 0,
+            "MAX": 1
+        },
+        {
             "NAME": "rayIncrementFactor",
             "LABEL": "Ray increment factor",
             "TYPE": "float",
@@ -112,9 +120,7 @@ vec3 random3(vec3 p) {
 }
 #endif
 #include "lygia/lighting/material/new.glsl"
-#include "lygia/lighting/material/zero.glsl"
-#define RAYMARCH_SAMPLES 56
-float distanceThreshold = 0.035;
+#define RAYMARCH_SAMPLES 256
 #define RAYMARCH_MIN_DIST 0.
 #define RAYMARCH_MAX_DIST 10.
 #define RAYMARCH_MIN_HIT_DIST 0.
@@ -154,7 +160,7 @@ Material raymarchMap(vec3 p)
     // If we’re within the surface threshold, accumulate some color.
     if (normalizedDistance > 0.) {
         // Smoothly interpolate the accumulated surface distance value, then
-        // apply some basic falloff (fog, if you prefer) using the camera to
+        // apply some basic falloff (fog, if you prefer) using the camera-to-
         // surface distance t.
         color += cubic(normalizedDistance) / (1. + t*t * 0.25) * brightness;
     }
@@ -187,7 +193,7 @@ void main()
         // pattern that was completely made up on the spot.
         color = mix(
             color,
-            pow(color.x * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
+            pow(color.r * vec3(1.5, 1, 1), vec3(1, 2.5, 12)),
             dot(sin(rd.yzx * 8. + sin(rd.zxy * 8.)), vec3(1./6.)) + 0.4
         );
 
