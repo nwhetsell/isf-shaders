@@ -381,6 +381,7 @@ Material raymarchMap(vec3 pos)
     mat.position = pos;
     mat.sdf = scene;
     mat.albedo = vec4(0);
+    mat.valid = false;
     return mat;
 }
 

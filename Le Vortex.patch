@@ -1,8 +1,8 @@
 diff --git a/lighting/raymarch/cast.glsl b/lighting/raymarch/cast.glsl
-index bfe1629d..d1c2e71f 100644
+index bfe1629d..83fb582b 100644
 --- a/lighting/raymarch/cast.glsl
 +++ b/lighting/raymarch/cast.glsl
-@@ -35,14 +35,17 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
+@@ -35,14 +35,18 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
      m.valid = false;
      for (int i = 0; i < RAYMARCH_SAMPLES; i++) {
          Material res = RAYMARCH_MAP_FNC(ro + rd * t);
@@ -15,6 +15,7 @@ index bfe1629d..d1c2e71f 100644
 -        if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax) 
 +        if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax) {
 +            m.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES - 1);
++            m.valid = true;
              break;
 -        m = res;
 +        }

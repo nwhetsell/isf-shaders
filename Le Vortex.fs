@@ -465,6 +465,7 @@ Material raymarchCast( in vec3 ro, in vec3 rd ) {
         float dist = res.sdf;
         if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax) {
             m.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES - 1);
+            m.valid = true;
             break;
         }
         res.sdf *= 0.5 + 0.1 * raymarchDither;
@@ -746,6 +747,7 @@ Material raymarchMap(vec3 pos)
     mat.position = pos;
     mat.sdf = scene;
     mat.albedo = vec4(0);
+    mat.valid = false;
     return mat;
 }
 void main()
