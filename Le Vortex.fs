@@ -281,6 +281,7 @@ vec4 random4(vec4 p4) {
 #define RAYMARCH_MIN_DIST 0.
 #define RAYMARCH_MAX_DIST FLT_MAX
 #define RAYMARCH_MIN_HIT_DIST 0.001
+float raymarchDither;
 #define GAMMA 2.2
 #define FNC_GAMMA2LINEAR 
 float gamma2linear(const in float v) {
@@ -455,18 +456,18 @@ Material materialNew(vec3 albedo, float roughness, float metallic, float sdf) {
 Material raymarchCast( in vec3 ro, in vec3 rd ) {
     float tmin = RAYMARCH_MIN_DIST;
     float tmax = RAYMARCH_MAX_DIST;
-    float dither = random(rd + fract(TIME));
     float t = tmin;
     Material m = materialNew();
     m.valid = false;
     for (int i = 0; i < RAYMARCH_SAMPLES; i++) {
         Material res = RAYMARCH_MAP_FNC(ro + rd * t);
-        res.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES);
-        float dist = res.sdf;
-        if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax)
-            break;
         m = res;
-        res.sdf *= 0.5 + 0.1 * dither;
+        float dist = res.sdf;
+        if (dist < RAYMARCH_MIN_HIT_DIST || t > tmax) {
+            m.albedo.r = 1. - float(i) / float(RAYMARCH_SAMPLES - 1);
+            break;
+        }
+        res.sdf *= 0.5 + 0.1 * raymarchDither;
         t += res.sdf;
     }
     m.sdf = t;
@@ -492,9 +493,10 @@ float raymarchSoftShadow(vec3 ro, vec3 rd) {
         if (t >= maxt)
             break;
         float h = RAYMARCH_MAP_FNC(ro + t * rd).sdf;
-        if (h < RAYMARCH_MIN_HIT_DIST) return 0.;
+        if (h < RAYMARCH_MIN_HIT_DIST)
+            return 0.;
         res = min(res, h / (w * t));
-        t += clamp(h, RAYMARCH_SHADOW_MIN_DIST, RAYMARCH_SHADOW_MAX_DIST);
+        t += h;
         if (res < -1.0 || t > maxt)
             break;
     }
@@ -628,8 +630,7 @@ float getCellIndexX(inout vec3 p)
     float angleIncrement = 1. / radius;
     float angle = p.x + angleIncrement;
     float x = floor(angle / (2. * angleIncrement));
-    if (abs(x) < HALF_PI * radius)
-        x = abs(x);
+    x = mix(x, abs(x), step(HALF_PI * radius, abs(x)));
     angle = mod(angle, 2. * angleIncrement) - angleIncrement;
     p.xz = polar2cart(vec2(angle, p.z));
     p.x -= radius;
@@ -670,7 +671,7 @@ Material raymarchMap(vec3 pos)
     float windowHeight = 0.75;
     p.x += windowHeight * 1.5;
     float windowWidth = 0.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.01, windowWidth)));
+    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)));
     scene = min(scene, window(p.xzy, windowHeight, windowWidth, indexes));
     p = pDonut;
     p.y += cell * 0.5;
@@ -678,7 +679,7 @@ Material raymarchMap(vec3 pos)
     windowHeight = 0.75;
     p.x += windowHeight * 1.25;
     windowWidth = 1.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.01)));
+    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)));
     scene = min(scene, window(p, windowHeight, windowWidth, indexes));
     p = pDonut;
     p.xz *= rotate2d(-1. / radius);
@@ -689,6 +690,7 @@ Material raymarchMap(vec3 pos)
     Material mat = materialNew();
     mat.position = pos;
     mat.sdf = scene;
+    mat.albedo = vec4(0);
     return mat;
 }
 void main()
@@ -698,6 +700,7 @@ void main()
     vec3 rayOrigin = vec3(cameraX, cameraY, cameraZ) * rotationMatrix;
     float fov = 1.0 / tan(RAYMARCH_CAMERA_FOV * DEG2RAD * 0.5);
     vec3 rayDirection = normalize(vec3(uv, fov)) * rotationMatrix;
+    raymarchDither = random(uv + fract(TIME));
     Material res = raymarchCast(rayOrigin, rayDirection);
     if (res.valid) {
         vec3 light = polar2cart(lightRadius, lightPhi * DEG2RAD, lightTheta * DEG2RAD);

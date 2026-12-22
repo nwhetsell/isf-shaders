@@ -210,14 +210,22 @@
 
 #include "lygia-additions/const.glsl"
 
+// #define STRICT_RANDOM
+#ifndef STRICT_RANDOM
 // #define RANDOM_HIGHER_RANGE
 #define RANDOM_SINLESS
-#include "lygia/generative/random.glsl" // LYGIA’s random2 isn’t exactly the same as the RNG in the Shadertoy shader.
+#include "lygia/generative/random.glsl"
+#else
+float random(vec2 seed) {
+    return fract(sin(dot(seed * 0.1684, vec2(54.649, 321.547))) * 450315.);
+}
+#endif
 #define RAYMARCH_CAMERA_FOV fieldOfView
 #define RAYMARCH_SAMPLES 251
 #define RAYMARCH_MIN_DIST 0.
 #define RAYMARCH_MAX_DIST FLT_MAX
 #define RAYMARCH_MIN_HIT_DIST 0.001
+float raymarchDither;
 #include "lygia/lighting/raymarch/cast.glsl"
 #define RAYMARCH_SOFTSHADOW_ITERATIONS 16
 #define RAYMARCH_SHADOW_MIN_DIST RAYMARCH_MIN_HIT_DIST * 50.
@@ -286,12 +294,14 @@ float getCellIndexX(inout vec3 p)
     float angleIncrement = 1. / radius;
     float angle = p.x + angleIncrement;
     float x = floor(angle / (2. * angleIncrement));
-    if (abs(x) < HALF_PI * radius)
-        x = abs(x);
+
+    x = mix(x, abs(x), step(HALF_PI * radius, abs(x)));
+    // This is effectively:
+    // if (abs(x) < HALF_PI * radius)
+    //     x = abs(x);
+
     angle = mod(angle, 2. * angleIncrement) - angleIncrement;
-
     p.xz = polar2cart(vec2(angle, p.z));
-
     p.x -= radius;
 
     return x;
@@ -343,7 +353,7 @@ Material raymarchMap(vec3 pos)
     float windowHeight = 0.75;
     p.x += windowHeight * 1.5;
     float windowWidth = 0.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.01, windowWidth)));
+    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)));
     scene = min(scene, window(p.xzy, windowHeight, windowWidth, indexes));
 
     // vertical window
@@ -353,7 +363,7 @@ Material raymarchMap(vec3 pos)
     windowHeight = 0.75;
     p.x += windowHeight * 1.25;
     windowWidth = 1.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.01)));
+    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)));
     scene = min(scene, window(p, windowHeight, windowWidth, indexes));
 
     // boxes
@@ -367,6 +377,7 @@ Material raymarchMap(vec3 pos)
     Material mat = materialNew();
     mat.position = pos;
     mat.sdf = scene;
+    mat.albedo = vec4(0);
     return mat;
 }
 
@@ -385,6 +396,7 @@ void main()
     float fov = 1.0 / tan(RAYMARCH_CAMERA_FOV * DEG2RAD * 0.5);
     vec3 rayDirection = normalize(vec3(uv, fov)) * rotationMatrix;
 
+    raymarchDither = random(uv + fract(TIME));
     Material res = raymarchCast(rayOrigin, rayDirection);
 
     if (res.valid) {
