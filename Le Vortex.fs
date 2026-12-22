@@ -550,6 +550,61 @@ float boxSDF( vec3 p, vec3 b ) {
     vec3 d = abs(p) - b;
     return min(max(d.x,max(d.y,d.z)),0.0) + length(max(d,0.0));
 }
+
+
+
+#define RENDER_RAYMARCHING 
+#define SHADING_MODEL_CLEAR_COAT 
+#define FNC_OPINTERSECTION 
+float opIntersection( float d1, float d2 ) { return max(d1,d2); }
+Material opIntersection(Material d1, Material d2) {
+    if (d1.sdf > d2.sdf){
+        return d1;
+    } else {
+        return d2;
+    }
+}
+float opIntersection( float d1, float d2, float k ) {
+    float h = saturate( 0.5 - 0.5*(d2-d1)/k );
+    return mix( d2, d1, h ) + k*h*(1.0-h);
+}
+#define FNC_OPSUBSTRACTION 
+float opSubtraction( float d1, float d2 ) { return max(-d1, d2); }
+vec4 opSubtraction( vec4 d1, vec4 d2 ) { return (-d1.a > d2.a) ? -d1 : d2; }
+float opSubtraction( float d1, float d2, float k ) {
+    float h = clamp( 0.5 - 0.5*(d2+d1)/k, 0.0, 1.0 );
+    return mix( d2, -d1, h ) + k*h*(1.0-h);
+}
+vec4 opSubtraction( vec4 d1, vec4 d2, float k ) {
+    float h = clamp( 0.5 - 0.5*(d2.a+d1.a)/k, 0.0, 1.0 );
+    vec4 result = mix( d2, -d1, h );
+    result.a += k*h*(1.0-h);
+    return result;
+}
+
+
+
+#define RENDER_RAYMARCHING 
+#define SHADING_MODEL_CLEAR_COAT 
+#define FNC_OPUNION 
+float opUnion( float d1, float d2 ) { return min(d1, d2); }
+Material opUnion( Material d1, Material d2 ) {
+    if (d1.sdf < d2.sdf) {
+        return d1;
+    } else {
+        return d2;
+    }
+}
+float opUnion( float d1, float d2, float k ) {
+    float h = saturate( 0.5 + 0.5*(d2-d1)/k );
+    return mix( d2, d1, h ) - k*h*(1.0-h);
+}
+vec4 opUnion( vec4 d1, vec4 d2, float k ) {
+    float h = saturate( 0.5 + 0.5*(d2.a - d1.a)/k );
+    vec4 result = mix(d2, d1, h);
+    result.a -= k * h * (1.0 - h);
+    return result;
+}
 #define FNC_SPHERESDF 
 float sphereSDF(vec3 p) { return length(p); }
 float sphereSDF(vec3 p, float s) { return sphereSDF(p) - s; }
@@ -596,16 +651,16 @@ float windowGrille(vec3 pos, float height, float width, vec2 indexes)
     vec3 p = pos;
     p.xy = opRepeat(p.xy, vec2(height * (0.6 + randomness * 0.4), width * (0.3 + randomness * 0.7)));
     float scene = boxSDF(p, vec3(windowGrilleThickness, width, windowGrilleDepth) * 2.);
-    scene = min(scene, boxSDF(p, vec3(height, windowGrilleThickness, windowGrilleDepth) * 2.));
-    scene = max(scene, boxSDF(pos, vec3(height, width, windowGrilleDepth)));
+    scene = opUnion(scene, boxSDF(p, vec3(height, windowGrilleThickness, windowGrilleDepth) * 2.));
+    scene = opIntersection(scene, boxSDF(pos, vec3(height, width, windowGrilleDepth)));
     return scene;
 }
 float window(vec3 pos, float height, float width, vec2 indexes)
 {
     float frame = boxSDF(pos, vec3(height, width, windowFrameDepth));
-    frame = max(frame, -boxSDF(pos, vec3(height - windowFrameArea, width - windowFrameArea, windowFrameDepth * 2.)));
+    frame = opSubtraction(boxSDF(pos, vec3(height - windowFrameArea, width - windowFrameArea, windowFrameDepth * 2.)), frame);
     float scene = windowGrille(pos, height, width, indexes);
-    scene = min(scene, frame);
+    scene = opUnion(scene, frame);
     return scene;
 }
 float boxes(vec3 pos, vec2 indexes)
@@ -621,7 +676,7 @@ float boxes(vec3 pos, vec2 indexes)
     p.z = opRepeat(p.z - separation.y * 0.5, separation.y);
     float randomizedHeight = boxHeight + 0.8 * randomness1 + randomness2;
     float scene = boxSDF(p, vec3(randomizedHeight, 0.1 + 0.2 * vec2(randomness1, randomness2)));
-    scene = max(scene, boxSDF(pos, vec3(randomizedHeight, 0, 0) + cell * boxProportion));
+    scene = opIntersection(scene, boxSDF(pos, vec3(randomizedHeight, 0, 0) + cell * boxProportion));
     return scene;
 }
 float getCellIndexX(inout vec3 p)
@@ -659,34 +714,34 @@ Material raymarchMap(vec3 pos)
     pDonut.zy *= rotate2d(-TIME * 0.05 * speed);
     pDonut.xyz = pDonut.zxy;
     vec3 p = pDonut;
-    float scene = min(1000., sphereSDF(vec3(p.x, 0, p.z), radius - height));
+    float scene = opUnion(1000., sphereSDF(vec3(p.x, 0, p.z), radius - height));
     p = pDonut;
     getCellIndexY(p);
-    scene = min(scene, max(abs(p.y) - thin, sphereSDF(vec3(p.x, 0, p.z), radius)));
+    scene = opUnion(scene, opIntersection(abs(p.y) - thin, sphereSDF(vec3(p.x, 0, p.z), radius)));
     getCellIndexX(p);
-    scene = min(scene, max(abs(p.z) - thin, p.x));
+    scene = opUnion(scene, opIntersection(abs(p.z) - thin, p.x));
     p = pDonut;
     p.xz *= rotate2d(-1. / radius);
     vec2 indexes = getCellIndexes(p);
     float windowHeight = 0.75;
     p.x += windowHeight * 1.5;
     float windowWidth = 0.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)));
-    scene = min(scene, window(p.xzy, windowHeight, windowWidth, indexes));
+    scene = opSubtraction(boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)), scene);
+    scene = opUnion(scene, window(p.xzy, windowHeight, windowWidth, indexes));
     p = pDonut;
     p.y += cell * 0.5;
     indexes = getCellIndexes(p);
     windowHeight = 0.75;
     p.x += windowHeight * 1.25;
     windowWidth = 1.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)));
-    scene = min(scene, window(p, windowHeight, windowWidth, indexes));
+    scene = opSubtraction(boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)), scene);
+    scene = opUnion(scene, window(p, windowHeight, windowWidth, indexes));
     p = pDonut;
     p.xz *= rotate2d(-1. / radius);
     p.y += cell * 0.5;
     indexes = getCellIndexes(p);
     p.x += height;
-    scene = min(scene, boxes(p, indexes));
+    scene = opUnion(scene, boxes(p, indexes));
     Material mat = materialNew();
     mat.position = pos;
     mat.sdf = scene;

@@ -236,6 +236,9 @@ float raymarchDither;
 #include "lygia/math/rotate3dX.glsl"
 #include "lygia/math/rotate3dY.glsl"
 #include "lygia/sdf/boxSDF.glsl"
+#include "lygia/sdf/opIntersection.glsl"
+#include "lygia/sdf/opSubtraction.glsl"
+#include "lygia/sdf/opUnion.glsl"
 #include "lygia/sdf/sphereSDF.glsl"
 #include "lygia/space/aspect.glsl"
 #include "lygia/space/cart2polar.glsl"
@@ -255,17 +258,17 @@ float windowGrille(vec3 pos, float height, float width, vec2 indexes)
     vec3 p = pos;
     p.xy = opRepeat(p.xy, vec2(height * (0.6 + randomness * 0.4), width * (0.3 + randomness * 0.7)));
     float scene = boxSDF(p, vec3(windowGrilleThickness, width, windowGrilleDepth) * 2.);
-    scene = min(scene, boxSDF(p, vec3(height, windowGrilleThickness, windowGrilleDepth) * 2.));
-    scene = max(scene, boxSDF(pos, vec3(height, width, windowGrilleDepth)));
+    scene = opUnion(scene, boxSDF(p, vec3(height, windowGrilleThickness, windowGrilleDepth) * 2.));
+    scene = opIntersection(scene, boxSDF(pos, vec3(height, width, windowGrilleDepth)));
     return scene;
 }
 
 float window(vec3 pos, float height, float width, vec2 indexes)
 {
     float frame = boxSDF(pos, vec3(height, width, windowFrameDepth));
-    frame = max(frame, -boxSDF(pos, vec3(height - windowFrameArea, width - windowFrameArea, windowFrameDepth * 2.)));
+    frame = opSubtraction(boxSDF(pos, vec3(height - windowFrameArea, width - windowFrameArea, windowFrameDepth * 2.)), frame);
     float scene = windowGrille(pos, height, width, indexes);
-    scene = min(scene, frame);
+    scene = opUnion(scene, frame);
     return scene;
 }
 
@@ -283,7 +286,7 @@ float boxes(vec3 pos, vec2 indexes)
     p.z = opRepeat(p.z - separation.y * 0.5, separation.y);
     float randomizedHeight = boxHeight + 0.8 * randomness1 + randomness2;
     float scene = boxSDF(p, vec3(randomizedHeight, 0.1 + 0.2 * vec2(randomness1, randomness2)));
-    scene = max(scene, boxSDF(pos, vec3(randomizedHeight, 0, 0) + cell * boxProportion));
+    scene = opIntersection(scene, boxSDF(pos, vec3(randomizedHeight, 0, 0) + cell * boxProportion));
     return scene;
 }
 
@@ -337,14 +340,14 @@ Material raymarchMap(vec3 pos)
 
     // ground
     vec3 p = pDonut;
-    float scene = min(1000., sphereSDF(vec3(p.x, 0, p.z), radius - height));
+    float scene = opUnion(1000., sphereSDF(vec3(p.x, 0, p.z), radius - height));
 
     // walls
     p = pDonut;
     getCellIndexY(p);
-    scene = min(scene, max(abs(p.y) - thin, sphereSDF(vec3(p.x, 0, p.z), radius)));
+    scene = opUnion(scene, opIntersection(abs(p.y) - thin, sphereSDF(vec3(p.x, 0, p.z), radius)));
     getCellIndexX(p);
-    scene = min(scene, max(abs(p.z) - thin, p.x));
+    scene = opUnion(scene, opIntersection(abs(p.z) - thin, p.x));
 
     // horizontal window
     p = pDonut;
@@ -353,8 +356,8 @@ Material raymarchMap(vec3 pos)
     float windowHeight = 0.75;
     p.x += windowHeight * 1.5;
     float windowWidth = 0.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)));
-    scene = min(scene, window(p.xzy, windowHeight, windowWidth, indexes));
+    scene = opSubtraction(boxSDF(p, vec3(windowHeight, thin + 0.06, windowWidth)), scene);
+    scene = opUnion(scene, window(p.xzy, windowHeight, windowWidth, indexes));
 
     // vertical window
     p = pDonut;
@@ -363,8 +366,8 @@ Material raymarchMap(vec3 pos)
     windowHeight = 0.75;
     p.x += windowHeight * 1.25;
     windowWidth = 1.5;
-    scene = max(scene, -boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)));
-    scene = min(scene, window(p, windowHeight, windowWidth, indexes));
+    scene = opSubtraction(boxSDF(p, vec3(windowHeight, windowWidth, thin + 0.06)), scene);
+    scene = opUnion(scene, window(p, windowHeight, windowWidth, indexes));
 
     // boxes
     p = pDonut;
@@ -372,7 +375,7 @@ Material raymarchMap(vec3 pos)
     p.y += cell * 0.5;
     indexes = getCellIndexes(p);
     p.x += height;
-    scene = min(scene, boxes(p, indexes));
+    scene = opUnion(scene, boxes(p, indexes));
 
     Material mat = materialNew();
     mat.position = pos;
